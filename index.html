@@ -62,11 +62,11 @@
       color: var(--text);
       height: 100dvh;
       min-height: 100vh;
-      padding: 8px 10px 68px;
+      padding: 8px;
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      overflow-y: auto;
+      overflow: hidden;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
@@ -75,17 +75,17 @@
       background: var(--surface);
       width: 100%;
       max-width: 440px;
-      max-height: calc(100dvh - 76px);
+      max-height: calc(100dvh - 16px);
       overflow-y: auto;
       border-radius: 14px;
-      padding: 14px 16px;
+      padding: 12px 14px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     header {
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -93,17 +93,13 @@
     }
 
     header h1 {
-      font-size: 1.2rem;
+      font-size: 1.28rem;
       font-weight: 700;
-      color: var(--text-strong);
-      line-height: 1.2;
-    }
-
-    header p {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      margin-top: 1px;
-      line-height: 1.2;
+      line-height: 1.15;
+      background: linear-gradient(90deg, #f97316, #16a34a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
 
     .header-actions {
@@ -136,18 +132,18 @@
       background: linear-gradient(135deg, #4f46e5, #6366f1);
       color: #ffffff;
       border-radius: 11px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
     }
 
     .total-label {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       opacity: 0.9;
-      margin-bottom: 1px;
+      margin-bottom: 0;
     }
 
     .total-amount {
-      font-size: 1.55rem;
+      font-size: 1.45rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.15;
@@ -158,10 +154,10 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-top: 8px;
-      padding-top: 8px;
+      margin-top: 6px;
+      padding-top: 6px;
       border-top: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
 
     .budget-row label {
@@ -189,11 +185,11 @@
 
     .progress-track {
       width: 100%;
-      height: 8px;
+      height: 6px;
       background: rgba(255, 255, 255, 0.25);
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 10px;
+      margin-top: 7px;
     }
 
     .progress-fill {
@@ -213,8 +209,8 @@
     }
 
     .budget-status {
-      font-size: 0.82rem;
-      margin-top: 6px;
+      font-size: 0.74rem;
+      margin-top: 4px;
       color: rgba(255, 255, 255, 0.95);
     }
 
@@ -318,7 +314,7 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      max-height: calc(100dvh - 305px);
+      max-height: calc(100dvh - 380px);
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -694,22 +690,57 @@
       display: none;
     }
 
+    /* Inline bold blue clickable date (no "Date" title) */
+    .date-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .inline-date-btn {
+      background-color: var(--surface-alt);
+      color: #2563eb;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-top: 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      line-height: 1.1;
+      cursor: pointer;
+    }
+
+    body.dark .inline-date-btn {
+      color: #60a5fa;
+    }
+
+    .inline-date-btn:hover {
+      background-color: var(--surface-hover);
+      border-color: #2563eb;
+    }
+
+    .sr-date-input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      pointer-events: none;
+    }
+
     .bottom-nav {
-      position: fixed;
-      left: 50%;
-      bottom: 8px;
-      transform: translateX(-50%);
-      width: calc(100% - 20px);
-      max-width: 440px;
+      width: 100%;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      background-color: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 5px;
-      box-shadow: var(--shadow);
-      z-index: 40;
+      gap: 4px;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 4px;
+      margin-bottom: 10px;
     }
 
     .nav-tab {
@@ -717,11 +748,27 @@
       color: var(--text-muted);
       border: none;
       border-radius: 8px;
-      padding: 8px 6px;
+      padding: 6px 4px;
       margin-top: 0;
-      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.68rem;
       font-weight: 600;
+      line-height: 1;
       transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-tab svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .nav-tab:hover {
@@ -1195,10 +1242,7 @@
   <!-- HTML: The visible structure of the app -->
   <main class="app" id="main-app">
     <header>
-      <div>
-        <h1>Expense Log</h1>
-        <p>Track monthly budgets, categories &amp; spending</p>
-      </div>
+      <h1>Expense Log</h1>
       <div class="header-actions">
         <button type="button" class="auth-btn" id="account-btn">Account</button>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">Dark</button>
@@ -1247,7 +1291,6 @@
       <button type="button" class="month-nav-btn" id="next-month-btn" aria-label="Next month">›</button>
     </nav>
 
-    <div class="tab-page" id="page-add" data-page="add">
     <section class="total-card" aria-live="polite">
       <div class="total-label" id="total-label">Spent This Month</div>
       <div class="total-amount" id="total-amount">₹0.00</div>
@@ -1270,6 +1313,32 @@
       <div class="budget-status" id="budget-status">₹5,000.00 left in your budget</div>
     </section>
 
+    <nav class="bottom-nav" id="bottom-nav" aria-label="App pages">
+      <button type="button" class="nav-tab active" data-target="add" aria-label="Add">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Add</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="history" aria-label="History">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="12 7 12 12 15.5 14"></polyline>
+        </svg>
+        <span>History</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="stats" aria-label="Stats">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+          <line x1="12" y1="20" x2="12" y2="6"></line>
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+        </svg>
+        <span>Stats</span>
+      </button>
+    </nav>
+
+    <div class="tab-page" id="page-add" data-page="add">
     <form id="expense-form" novalidate>
       <div class="field">
         <div class="label-row">
@@ -1306,13 +1375,12 @@
         />
       </div>
 
-      <div class="field">
-        <label for="date-input">Date</label>
-        <input type="date" id="date-input" />
-      </div>
-
       <div class="editing-banner" id="editing-banner" hidden>Editing an existing expense — make changes and click Save Changes.</div>
       <div class="form-actions">
+        <div class="date-picker-wrap">
+          <button type="button" class="inline-date-btn" id="date-trigger" aria-label="Change expense date">31-Dec-26</button>
+          <input type="date" id="date-input" class="sr-date-input" tabindex="-1" aria-hidden="true" />
+        </div>
         <button type="submit" id="submit-btn">Add Expense</button>
         <button type="button" class="cancel-edit-btn" id="cancel-edit-btn" hidden>Cancel</button>
       </div>
@@ -1400,11 +1468,7 @@
     <div class="toast" id="toast" role="status" hidden></div>
   </main>
 
-  <nav class="bottom-nav" id="bottom-nav" aria-label="App pages">
-    <button type="button" class="nav-tab active" data-target="add">Add</button>
-    <button type="button" class="nav-tab" data-target="history">History</button>
-    <button type="button" class="nav-tab" data-target="stats">Stats</button>
-  </nav>
+
 
   <script>
     // JavaScript: The memory and behavior of the app
@@ -1555,6 +1619,7 @@
     const amountInput = document.getElementById("amount-input");
     const categoryInput = document.getElementById("category-input");
     const dateInput = document.getElementById("date-input");
+    const dateTrigger = document.getElementById("date-trigger");
     const errorMsg = document.getElementById("error-msg");
     const totalAmountEl = document.getElementById("total-amount");
     const listEl = document.getElementById("expense-list");
@@ -1685,8 +1750,44 @@
       confirmBar.hidden = true;
       budgetInput.value = getMonthBudget(activeMonth);
       dateInput.value = defaultDateForActiveMonth();
+      syncDateChip();
       render();
     }
+
+    function formatShortDateChip(isoDate) {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const day = String(dt.getDate()).padStart(2, "0");
+      const mon = dt.toLocaleDateString("en-GB", { month: "short" });
+      const yr = String(dt.getFullYear()).slice(-2);
+      return day + "-" + mon + "-" + yr;
+    }
+
+    function syncDateChip() {
+      const iso = dateInput.value || getTodayISO();
+      dateTrigger.textContent = formatShortDateChip(iso);
+    }
+
+    dateTrigger.addEventListener("click", function () {
+      if (typeof dateInput.showPicker === "function") {
+        try {
+          dateInput.showPicker();
+          return;
+        } catch (err) {
+          // Fall through to click/focus fallback
+        }
+      }
+      dateInput.style.pointerEvents = "auto";
+      dateInput.focus();
+      dateInput.click();
+      setTimeout(function () {
+        dateInput.style.pointerEvents = "none";
+      }, 200);
+    });
+
+    dateInput.addEventListener("change", syncDateChip);
 
     function formatDate(isoDate) {
       if (!isoDate) return "";
@@ -1912,18 +2013,14 @@
         searchCountEl.textContent = "";
       }
 
-      if ((activeFilter !== "All" || hasSearch) && visibleExpenses.length > 0) {
-        let filteredTotal = 0;
-        for (const item of visibleExpenses) filteredTotal += item.amount;
-        if (hasSearch && searchAllMonths) {
-          filterSubtotal.textContent = formatMoney(filteredTotal) + " found";
-        } else if (activeFilter !== "All") {
-          filterSubtotal.textContent = formatMoney(filteredTotal) + " in " + activeFilter;
-        } else {
-          filterSubtotal.textContent = formatMoney(filteredTotal) + " matching";
-        }
+      let filteredTotal = 0;
+      for (const item of visibleExpenses) filteredTotal += item.amount;
+      if (hasSearch && searchAllMonths) {
+        filterSubtotal.textContent = formatMoney(filteredTotal) + " found";
+      } else if (activeFilter !== "All") {
+        filterSubtotal.textContent = formatMoney(filteredTotal) + " in " + activeFilter;
       } else {
-        filterSubtotal.textContent = "";
+        filterSubtotal.textContent = formatMoney(filteredTotal) + " total";
       }
 
       listEl.innerHTML = "";
@@ -2052,6 +2149,7 @@
       amountInput.value = item.amount;
       categoryInput.value = item.category;
       dateInput.value = item.date || getTodayISO();
+      syncDateChip();
       submitBtn.textContent = "Save Changes";
       cancelEditBtn.hidden = false;
       editingBanner.hidden = false;
@@ -2069,6 +2167,7 @@
       descInput.value = "";
       amountInput.value = "";
       dateInput.value = defaultDateForActiveMonth();
+      syncDateChip();
       errorMsg.textContent = "";
       render();
     }
@@ -2184,6 +2283,7 @@
         descInput.value = "";
         amountInput.value = "";
         dateInput.value = defaultDateForActiveMonth();
+        syncDateChip();
         descInput.focus();
       }
 
@@ -2558,6 +2658,7 @@
     updateBackupStatusUI();
     budgetInput.value = getMonthBudget(activeMonth);
     dateInput.value = defaultDateForActiveMonth();
+    syncDateChip();
     render();
   </script>
 </body>
