@@ -60,44 +60,50 @@
       font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background-color: var(--bg);
       color: var(--text);
+      height: 100dvh;
       min-height: 100vh;
-      padding: 16px 12px 84px;
+      padding: 8px 10px 68px;
       display: flex;
       justify-content: center;
       align-items: flex-start;
+      overflow-y: auto;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* 2. Centered app card */
+    /* 2. Centered compact app card */
     .app {
       background: var(--surface);
       width: 100%;
       max-width: 440px;
-      border-radius: 16px;
-      padding: 20px;
+      max-height: calc(100dvh - 76px);
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 14px 16px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     header {
-      margin-bottom: 20px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
+      align-items: center;
+      gap: 8px;
     }
 
     header h1 {
-      font-size: 1.5rem;
+      font-size: 1.2rem;
       font-weight: 700;
       color: var(--text-strong);
+      line-height: 1.2;
     }
 
     header p {
-      font-size: 0.85rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-top: 1px;
+      line-height: 1.2;
     }
 
     .header-actions {
@@ -129,32 +135,33 @@
     .total-card {
       background: linear-gradient(135deg, #4f46e5, #6366f1);
       color: #ffffff;
-      border-radius: 12px;
-      padding: 18px 20px;
-      margin-bottom: 20px;
+      border-radius: 11px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
     }
 
     .total-label {
-      font-size: 0.85rem;
+      font-size: 0.74rem;
       opacity: 0.9;
-      margin-bottom: 4px;
+      margin-bottom: 1px;
     }
 
     .total-amount {
-      font-size: 2rem;
+      font-size: 1.55rem;
       font-weight: 700;
       letter-spacing: -0.02em;
+      line-height: 1.15;
     }
 
     .budget-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 12px;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: 0.85rem;
+      font-size: 0.78rem;
     }
 
     .budget-row label {
@@ -215,19 +222,19 @@
     form {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-bottom: 24px;
+      gap: 8px;
+      margin-bottom: 0;
     }
 
     .field {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       min-width: 0;
     }
 
     label {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--text);
     }
@@ -243,8 +250,8 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
-      font-size: 0.95rem;
-      padding: 10px 12px;
+      font-size: 0.88rem;
+      padding: 8px 10px;
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       background-color: var(--surface);
@@ -274,14 +281,14 @@
     button {
       background-color: #4f46e5;
       color: #ffffff;
-      font-size: 1rem;
+      font-size: 0.92rem;
       font-weight: 600;
-      padding: 12px;
+      padding: 10px;
       border: none;
       border-radius: 8px;
       cursor: pointer;
       transition: background-color 0.15s ease, transform 0.05s ease;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     button:hover {
@@ -294,8 +301,8 @@
 
     .error {
       color: #dc2626;
-      font-size: 0.85rem;
-      min-height: 1.1em;
+      font-size: 0.78rem;
+      min-height: 0.9em;
     }
 
     /* 5. Expense list */
@@ -310,7 +317,10 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
+      max-height: calc(100dvh - 305px);
+      overflow-y: auto;
+      padding-right: 2px;
     }
 
     .expense-item {
@@ -403,7 +413,7 @@
 
     /* 6. Category breakdown & filter pills */
     .breakdown-section {
-      margin-bottom: 22px;
+      margin-bottom: 12px;
     }
 
     .breakdown-section h2,
@@ -687,17 +697,17 @@
     .bottom-nav {
       position: fixed;
       left: 50%;
-      bottom: 12px;
+      bottom: 8px;
       transform: translateX(-50%);
-      width: calc(100% - 24px);
+      width: calc(100% - 20px);
       max-width: 440px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 5px;
       background-color: var(--surface);
       border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      padding: 6px;
+      border-radius: 12px;
+      padding: 5px;
       box-shadow: var(--shadow);
       z-index: 40;
     }
@@ -706,10 +716,10 @@
       background: transparent;
       color: var(--text-muted);
       border: none;
-      border-radius: 10px;
-      padding: 10px 8px;
+      border-radius: 8px;
+      padding: 8px 6px;
       margin-top: 0;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
@@ -729,24 +739,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 16px;
+      gap: 6px;
+      margin-bottom: 10px;
       background-color: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 8px;
+      border-radius: 9px;
+      padding: 4px 6px;
     }
 
     .month-nav-btn {
       background-color: var(--surface);
       color: var(--text-strong);
       border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      width: 34px;
-      height: 34px;
+      border-radius: 7px;
+      width: 30px;
+      height: 30px;
       padding: 0;
       margin-top: 0;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       line-height: 1;
       display: flex;
       align-items: center;
@@ -791,11 +801,11 @@
     }
 
     .graph-section {
-      margin-bottom: 22px;
-      padding: 14px;
+      margin-bottom: 12px;
+      padding: 12px;
       background-color: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 11px;
     }
 
     .graph-header {
@@ -1262,6 +1272,31 @@
 
     <form id="expense-form" novalidate>
       <div class="field">
+        <div class="label-row">
+          <label for="category-input">Category</label>
+          <button type="button" class="add-cat-toggle" id="add-cat-toggle">+ New</button>
+        </div>
+        <select id="category-input"></select>
+      </div>
+
+      <div class="new-cat-row" id="new-cat-row" hidden>
+        <input type="text" id="new-cat-input" placeholder="e.g., Health, Subscriptions" maxlength="24" autocomplete="off" />
+        <button type="button" id="new-cat-save">Add</button>
+      </div>
+
+      <div class="field">
+        <label for="amount-input">Amount (₹)</label>
+        <input
+          type="number"
+          id="amount-input"
+          placeholder="e.g., 120"
+          min="0.01"
+          step="0.01"
+          inputmode="decimal"
+        />
+      </div>
+
+      <div class="field">
         <label for="desc-input">What did you spend on?</label>
         <input
           type="text"
@@ -1269,33 +1304,6 @@
           placeholder="e.g., Chai, Auto fare, Groceries"
           autocomplete="off"
         />
-      </div>
-
-      <div class="form-row">
-        <div class="field">
-          <label for="amount-input">Amount (₹)</label>
-          <input
-            type="number"
-            id="amount-input"
-            placeholder="e.g., 120"
-            min="0.01"
-            step="0.01"
-            inputmode="decimal"
-          />
-        </div>
-
-        <div class="field">
-          <div class="label-row">
-            <label for="category-input">Category</label>
-            <button type="button" class="add-cat-toggle" id="add-cat-toggle">+ New</button>
-          </div>
-          <select id="category-input"></select>
-        </div>
-      </div>
-
-      <div class="new-cat-row" id="new-cat-row" hidden>
-        <input type="text" id="new-cat-input" placeholder="e.g., Health, Subscriptions" maxlength="24" autocomplete="off" />
-        <button type="button" id="new-cat-save">Add</button>
       </div>
 
       <div class="field">
