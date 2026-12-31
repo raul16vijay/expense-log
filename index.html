@@ -178,9 +178,13 @@
     }
 
     #budget-input:focus {
-      background: rgba(255, 255, 255, 0.26);
-      border-color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.5);
       box-shadow: none;
+    }
+
+    #budget-input[readonly] {
+      cursor: default;
+      opacity: 0.95;
     }
 
     .progress-track {
@@ -462,6 +466,93 @@
     .breakdown-fill[data-cat="Bills"] { background: #ef4444; }
     .breakdown-fill[data-cat="Shopping"] { background: #a855f7; }
     .breakdown-fill[data-cat="Other"] { background: #6b7280; }
+    .breakdown-fill.over-cat { background: #ef4444 !important; }
+
+    /* 14. Category Budget Page */
+    .budget-page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .budget-page-header h2 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .budget-page-total {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .budget-page-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .cat-budget-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: calc(100dvh - 340px);
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .cat-budget-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .cat-budget-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .cat-budget-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .cat-budget-spent {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .cat-budget-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .cat-budget-prefix {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .cat-budget-input {
+      width: 96px;
+      padding: 6px 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: right;
+    }
 
     .list-header {
       display: flex;
@@ -721,26 +812,121 @@
       border-color: #2563eb;
     }
 
-    .sr-date-input {
-      position: absolute;
+    .cal-popover {
+      position: fixed;
       inset: 0;
-      opacity: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .cal-popover[hidden] {
+      display: none;
+    }
+
+    .cal-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 14px;
       width: 100%;
-      height: 100%;
-      margin: 0;
+      max-width: 300px;
+      box-shadow: var(--shadow);
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .cal-nav {
+      background: var(--surface-alt);
+      color: var(--text-strong);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      width: 30px;
+      height: 30px;
       padding: 0;
-      border: 0;
-      cursor: pointer;
-      pointer-events: auto;
-      z-index: 2;
-      -webkit-appearance: none;
-      appearance: none;
+      margin-top: 0;
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .cal-nav:hover {
+      background: var(--surface-hover);
+    }
+
+    .cal-weekdays,
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekdays span {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      background: transparent;
+      color: var(--text-strong);
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 7px 0;
+      margin-top: 0;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .cal-day:hover {
+      background: var(--surface-hover);
+    }
+
+    .cal-day.selected {
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .cal-day.today {
+      border-color: #2563eb;
+    }
+
+    .cal-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cal-footer button {
+      flex: 1;
+      font-size: 0.78rem;
+      padding: 7px 10px;
+      margin-top: 0;
     }
 
     .bottom-nav {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       background-color: var(--surface-alt);
       border: 1px solid var(--border);
@@ -1299,24 +1485,24 @@
 
     <section class="total-card" aria-live="polite">
       <div class="total-label" id="total-label">Spent This Month</div>
-      <div class="total-amount" id="total-amount">₹0.00</div>
+      <div class="total-amount" id="total-amount">₹0</div>
 
       <div class="budget-row">
         <label for="budget-input">Monthly Budget (₹)</label>
         <input
           type="number"
           id="budget-input"
-          min="0"
-          step="100"
-          value="5000"
-          inputmode="decimal"
+          value="0"
+          readonly
+          tabindex="-1"
+          aria-label="Total monthly budget calculated from category budgets"
         />
       </div>
 
       <div class="progress-track">
         <div class="progress-fill" id="progress-fill"></div>
       </div>
-      <div class="budget-status" id="budget-status">₹5,000.00 left in your budget</div>
+      <div class="budget-status" id="budget-status">Set category budgets in the Budget tab</div>
     </section>
 
     <nav class="bottom-nav" id="bottom-nav" aria-label="App pages">
@@ -1342,6 +1528,14 @@
         </svg>
         <span>Stats</span>
       </button>
+      <button type="button" class="nav-tab" data-target="budget" aria-label="Budget">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="6" width="18" height="12" rx="2"></rect>
+          <path d="M16 12h.01"></path>
+          <path d="M3 10h18"></path>
+        </svg>
+        <span>Budget</span>
+      </button>
     </nav>
 
     <div class="tab-page" id="page-add" data-page="add">
@@ -1365,9 +1559,9 @@
           type="number"
           id="amount-input"
           placeholder="e.g., 120"
-          min="0.01"
-          step="0.01"
-          inputmode="decimal"
+          min="1"
+          step="1"
+          inputmode="numeric"
         />
       </div>
 
@@ -1384,8 +1578,8 @@
       <div class="editing-banner" id="editing-banner" hidden>Editing an existing expense — make changes and click Save Changes.</div>
       <div class="form-actions">
         <div class="date-picker-wrap">
-          <span class="inline-date-btn" id="date-trigger" aria-hidden="true">31-Dec-26</span>
-          <input type="date" id="date-input" class="sr-date-input" aria-label="Change expense date" />
+          <button type="button" class="inline-date-btn" id="date-trigger" aria-label="Change expense date">31-Dec-26</button>
+          <input type="hidden" id="date-input" />
         </div>
         <button type="submit" id="submit-btn">Add Expense</button>
         <button type="button" class="cancel-edit-btn" id="cancel-edit-btn" hidden>Cancel</button>
@@ -1439,6 +1633,17 @@
 
     </div>
 
+    <div class="tab-page" id="page-budget" data-page="budget" hidden>
+      <section class="budget-section" aria-label="Category budgets">
+        <div class="budget-page-header">
+          <h2>Category Budgets</h2>
+          <span class="budget-page-total" id="budget-page-total">₹0</span>
+        </div>
+        <p class="budget-page-hint">Set a budget for each category. Their sum updates Monthly Budget on the Add page automatically.</p>
+        <div class="cat-budget-list" id="cat-budget-list"></div>
+      </section>
+    </div>
+
     <div class="tab-page" id="page-stats-footer" data-page="stats" hidden>
     <section class="footer-actions" id="footer-actions">
       <button type="button" class="secondary-btn" id="export-btn">Export CSV</button>
@@ -1474,6 +1679,24 @@
     <div class="toast" id="toast" role="status" hidden></div>
   </main>
 
+  <div class="cal-popover" id="cal-popover" role="dialog" aria-modal="true" aria-label="Choose date" hidden>
+    <div class="cal-card">
+      <div class="cal-header">
+        <button type="button" class="cal-nav" id="cal-prev" aria-label="Previous month">‹</button>
+        <span class="cal-title" id="cal-title">December 2026</span>
+        <button type="button" class="cal-nav" id="cal-next" aria-label="Next month">›</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+      </div>
+      <div class="cal-days" id="cal-days"></div>
+      <div class="cal-footer">
+        <button type="button" class="secondary-btn" id="cal-today">Today</button>
+        <button type="button" class="secondary-btn" id="cal-close">Close</button>
+      </div>
+    </div>
+  </div>
+
 
 
   <script>
@@ -1483,6 +1706,7 @@
     const STORAGE_KEY_EXPENSES = "expense_log_items_v3";
     const STORAGE_KEY_BUDGET = "expense_log_budget_v3";
     const STORAGE_KEY_BUDGETS_MAP = "expense_log_budgets_by_month_v6";
+    const STORAGE_KEY_CAT_BUDGETS = "expense_log_cat_budgets_by_month_v12";
     const STORAGE_KEY_CUSTOM_CATS = "expense_log_custom_categories_v8";
     const STORAGE_KEY_THEME = "expense_log_theme_v8";
     const STORAGE_KEY_AUTH = "expense_log_local_auth_v9";
@@ -1498,6 +1722,7 @@
     let expenses = [];
     let defaultBudget = 5000;
     let budgetsByMonth = {};
+    let categoryBudgetsByMonth = {};
     let activeMonth = getCurrentMonthKey();
     let activeFilter = "All";
     let activePage = "add";
@@ -1539,11 +1764,22 @@
       return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
     }
 
-    function getMonthBudget(monthKey) {
-      if (Object.prototype.hasOwnProperty.call(budgetsByMonth, monthKey)) {
-        return budgetsByMonth[monthKey];
+    function getMonthCategoryBudgets(monthKey) {
+      if (!categoryBudgetsByMonth[monthKey] || typeof categoryBudgetsByMonth[monthKey] !== "object") {
+        categoryBudgetsByMonth[monthKey] = {};
       }
-      return defaultBudget;
+      return categoryBudgetsByMonth[monthKey];
+    }
+
+    function getMonthBudget(monthKey) {
+      const catMap = categoryBudgetsByMonth[monthKey];
+      if (!catMap || typeof catMap !== "object") return 0;
+      let sum = 0;
+      for (const cat of getAllCategories()) {
+        const val = parseFloat(catMap[cat]);
+        if (!isNaN(val) && val > 0) sum += val;
+      }
+      return sum;
     }
 
     // Safely save data in the browser's localStorage
@@ -1552,6 +1788,7 @@
         localStorage.setItem(STORAGE_KEY_EXPENSES, JSON.stringify(expenses));
         localStorage.setItem(STORAGE_KEY_BUDGET, String(defaultBudget));
         localStorage.setItem(STORAGE_KEY_BUDGETS_MAP, JSON.stringify(budgetsByMonth));
+        localStorage.setItem(STORAGE_KEY_CAT_BUDGETS, JSON.stringify(categoryBudgetsByMonth));
         localStorage.setItem(STORAGE_KEY_CUSTOM_CATS, JSON.stringify(customCategories));
         localStorage.setItem(STORAGE_KEY_THEME, isDarkMode ? "dark" : "light");
       } catch (err) {
@@ -1584,6 +1821,13 @@
           const parsedMap = JSON.parse(savedMap);
           if (parsedMap && typeof parsedMap === "object") {
             budgetsByMonth = parsedMap;
+          }
+        }
+        const savedCatBudgets = localStorage.getItem(STORAGE_KEY_CAT_BUDGETS);
+        if (savedCatBudgets) {
+          const parsedCatBudgets = JSON.parse(savedCatBudgets);
+          if (parsedCatBudgets && typeof parsedCatBudgets === "object") {
+            categoryBudgetsByMonth = parsedCatBudgets;
           }
         }
         const savedCats = localStorage.getItem(STORAGE_KEY_CUSTOM_CATS);
@@ -1697,13 +1941,15 @@
     const backupFreqSelect = document.getElementById("backup-freq-select");
     const bottomNav = document.getElementById("bottom-nav");
     const navTabs = document.querySelectorAll(".nav-tab");
+    const catBudgetList = document.getElementById("cat-budget-list");
+    const budgetPageTotal = document.getElementById("budget-page-total");
     const tabPages = document.querySelectorAll(".tab-page");
 
     // 3. Helpers for currency, dates, and brief status messages
     function formatMoney(value) {
-      return "₹" + value.toLocaleString("en-IN", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+      return "₹" + Math.round(value || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
       });
     }
 
@@ -1716,12 +1962,12 @@
     }
 
     function formatShortMoney(value) {
-      if (value === 0) return "₹0";
-      if (value >= 1000) {
-        const k = value / 1000;
-        return "₹" + (k % 1 === 0 ? k.toFixed(0) : k.toFixed(1)) + "k";
+      const rounded = Math.round(value || 0);
+      if (rounded === 0) return "₹0";
+      if (rounded >= 1000) {
+        return "₹" + Math.round(rounded / 1000) + "k";
       }
-      return "₹" + Math.round(value);
+      return "₹" + rounded;
     }
 
     function shiftMonthKey(monthKey, delta) {
@@ -1771,13 +2017,96 @@
       return day + "-" + mon + "-" + yr;
     }
 
+    const calPopover = document.getElementById("cal-popover");
+    const calTitle = document.getElementById("cal-title");
+    const calDays = document.getElementById("cal-days");
+    const calPrev = document.getElementById("cal-prev");
+    const calNext = document.getElementById("cal-next");
+    const calToday = document.getElementById("cal-today");
+    const calClose = document.getElementById("cal-close");
+
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth(); // 0-indexed
+
     function syncDateChip() {
       const iso = dateInput.value || getTodayISO();
       dateTrigger.textContent = formatShortDateChip(iso);
     }
 
-    dateInput.addEventListener("change", syncDateChip);
-    dateInput.addEventListener("input", syncDateChip);
+    function renderCalendar() {
+      const firstDay = new Date(calViewYear, calViewMonth, 1);
+      const startWeekday = firstDay.getDay();
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const selectedIso = dateInput.value || getTodayISO();
+      const todayIso = getTodayISO();
+
+      calTitle.textContent = firstDay.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+      calDays.innerHTML = "";
+
+      for (let i = 0; i < startWeekday; i++) {
+        const blank = document.createElement("span");
+        calDays.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = calViewYear + "-" + String(calViewMonth + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cal-day" + (iso === selectedIso ? " selected" : "") + (iso === todayIso ? " today" : "");
+        btn.textContent = String(day);
+        btn.addEventListener("click", function () {
+          dateInput.value = iso;
+          syncDateChip();
+          calPopover.hidden = true;
+        });
+        calDays.appendChild(btn);
+      }
+    }
+
+    dateTrigger.addEventListener("click", function () {
+      const iso = dateInput.value || getTodayISO();
+      const parts = iso.split("-");
+      if (parts.length === 3) {
+        calViewYear = Number(parts[0]);
+        calViewMonth = Number(parts[1]) - 1;
+      }
+      renderCalendar();
+      calPopover.hidden = false;
+    });
+
+    calPrev.addEventListener("click", function () {
+      calViewMonth -= 1;
+      if (calViewMonth < 0) {
+        calViewMonth = 11;
+        calViewYear -= 1;
+      }
+      renderCalendar();
+    });
+
+    calNext.addEventListener("click", function () {
+      calViewMonth += 1;
+      if (calViewMonth > 11) {
+        calViewMonth = 0;
+        calViewYear += 1;
+      }
+      renderCalendar();
+    });
+
+    calToday.addEventListener("click", function () {
+      dateInput.value = getTodayISO();
+      syncDateChip();
+      calPopover.hidden = true;
+    });
+
+    calClose.addEventListener("click", function () {
+      calPopover.hidden = true;
+    });
+
+    calPopover.addEventListener("click", function (event) {
+      if (event.target === calPopover) {
+        calPopover.hidden = true;
+      }
+    });
 
     function formatDate(isoDate) {
       if (!isoDate) return "";
@@ -1866,6 +2195,8 @@
     function render() {
       const monthName = formatMonthLabel(activeMonth, false);
       const monthlyBudget = getMonthBudget(activeMonth);
+      budgetInput.value = monthlyBudget;
+      budgetPageTotal.textContent = formatMoney(monthlyBudget);
       monthLabelEl.textContent = monthName;
       totalLabelEl.textContent = "Spent in " + monthName;
       todayBtn.hidden = activeMonth === getCurrentMonthKey();
@@ -1900,7 +2231,7 @@
       } else {
         progressFill.style.width = "0%";
         progressFill.classList.remove("warn", "over");
-        budgetStatus.textContent = "Set a monthly budget above to track your limit";
+        budgetStatus.textContent = "Set category budgets in the Budget tab";
       }
 
       // Draw the 6-month comparison bar chart
@@ -1921,20 +2252,41 @@
         categoryInput.value = prevSelectedCat;
       }
 
-      // Render category breakdown bars (for the active month)
-      if (monthExpenses.length > 0 && total > 0) {
-        breakdownSection.hidden = false;
-        const totalsByCat = {};
-        for (const cat of allCategories) totalsByCat[cat] = 0;
-        for (const item of monthExpenses) {
-          totalsByCat[item.category] = (totalsByCat[item.category] || 0) + item.amount;
-        }
+      const activeCatBudgets = getMonthCategoryBudgets(activeMonth);
+      const totalsByCat = {};
+      for (const cat of allCategories) totalsByCat[cat] = 0;
+      for (const item of monthExpenses) {
+        totalsByCat[item.category] = (totalsByCat[item.category] || 0) + item.amount;
+      }
 
+      // Render category breakdown bars compared against each category's budget
+      const visibleBreakdownCats = allCategories.filter(function (cat) {
+        const spent = totalsByCat[cat] || 0;
+        const b = parseFloat(activeCatBudgets[cat]) || 0;
+        return spent > 0 || b > 0;
+      });
+
+      if (visibleBreakdownCats.length > 0) {
+        breakdownSection.hidden = false;
         breakdownList.innerHTML = "";
-        for (const cat of allCategories) {
-          const catTotal = totalsByCat[cat];
-          if (!catTotal || catTotal <= 0) continue;
-          const pct = Math.round((catTotal / total) * 100);
+        for (const cat of visibleBreakdownCats) {
+          const catSpent = totalsByCat[cat] || 0;
+          const catBudget = parseFloat(activeCatBudgets[cat]) || 0;
+          let pct = 0;
+          let leftText = "";
+          let rightText = "";
+          let isOverCat = false;
+
+          if (catBudget > 0) {
+            pct = Math.round((catSpent / catBudget) * 100);
+            isOverCat = catSpent > catBudget;
+            leftText = cat + " (" + pct + "%)";
+            rightText = formatMoney(catSpent) + " / " + formatMoney(catBudget);
+          } else {
+            pct = total > 0 ? Math.round((catSpent / total) * 100) : 0;
+            leftText = cat + " (no budget)";
+            rightText = formatMoney(catSpent);
+          }
 
           const row = document.createElement("div");
           row.className = "breakdown-row";
@@ -1942,18 +2294,18 @@
           const meta = document.createElement("div");
           meta.className = "breakdown-meta";
           const left = document.createElement("span");
-          left.textContent = cat + " (" + pct + "%)";
+          left.textContent = leftText;
           const right = document.createElement("span");
-          right.textContent = formatMoney(catTotal);
+          right.textContent = rightText;
           meta.appendChild(left);
           meta.appendChild(right);
 
           const track = document.createElement("div");
           track.className = "breakdown-track";
           const fill = document.createElement("div");
-          fill.className = "breakdown-fill";
+          fill.className = "breakdown-fill" + (isOverCat ? " over-cat" : "");
           fill.dataset.cat = cat;
-          fill.style.width = pct + "%";
+          fill.style.width = Math.min(pct, 100) + "%";
           track.appendChild(fill);
 
           row.appendChild(meta);
@@ -1962,6 +2314,59 @@
         }
       } else {
         breakdownSection.hidden = true;
+      }
+
+      // Render Budget page inputs (one budget row per category)
+      // Avoid rebuilding while the user is actively typing inside a budget input
+      if (!catBudgetList.contains(document.activeElement)) {
+        catBudgetList.innerHTML = "";
+        for (const cat of allCategories) {
+          const catBudget = parseFloat(activeCatBudgets[cat]) || 0;
+          const catSpent = totalsByCat[cat] || 0;
+
+          const row = document.createElement("div");
+          row.className = "cat-budget-row";
+
+          const info = document.createElement("div");
+          info.className = "cat-budget-info";
+          const nameEl = document.createElement("span");
+          nameEl.className = "cat-budget-name";
+          nameEl.textContent = cat;
+          const spentEl = document.createElement("span");
+          spentEl.className = "cat-budget-spent";
+          spentEl.dataset.catSpent = cat;
+          spentEl.textContent = "Spent: " + formatMoney(catSpent);
+          info.appendChild(nameEl);
+          info.appendChild(spentEl);
+
+          const wrap = document.createElement("div");
+          wrap.className = "cat-budget-input-wrap";
+          const prefix = document.createElement("span");
+          prefix.className = "cat-budget-prefix";
+          prefix.textContent = "₹";
+          const inp = document.createElement("input");
+          inp.type = "number";
+          inp.className = "cat-budget-input";
+          inp.min = "0";
+          inp.step = "50";
+          inp.inputMode = "numeric";
+          inp.placeholder = "0";
+          inp.value = catBudget > 0 ? catBudget : "";
+          inp.setAttribute("aria-label", cat + " budget");
+          inp.addEventListener("input", function () {
+            const val = parseFloat(inp.value);
+            const map = getMonthCategoryBudgets(activeMonth);
+            map[cat] = !isNaN(val) && val > 0 ? Math.round(val) : 0;
+            saveData();
+            render();
+          });
+          wrap.appendChild(prefix);
+          wrap.appendChild(inp);
+
+          row.appendChild(info);
+          row.appendChild(wrap);
+          catBudgetList.appendChild(row);
+        }
       }
 
       // Render filter pills
@@ -2125,11 +2530,49 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    const PAGE_ORDER = ["add", "history", "stats", "budget"];
+
     for (const tab of navTabs) {
       tab.addEventListener("click", function () {
         switchPage(tab.dataset.target);
       });
     }
+
+    // Touch swipe navigation across pages
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartedInControl = false;
+
+    mainApp.addEventListener("touchstart", function (event) {
+      if (!event.touches || event.touches.length !== 1) return;
+      const target = event.target;
+      touchStartedInControl = Boolean(
+        target && target.closest("input, select, textarea, .cal-popover")
+      );
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+    }, { passive: true });
+
+    mainApp.addEventListener("touchend", function (event) {
+      if (touchStartedInControl || !calPopover.hidden) return;
+      if (!event.changedTouches || event.changedTouches.length !== 1) return;
+      const dx = event.changedTouches[0].clientX - touchStartX;
+      const dy = event.changedTouches[0].clientY - touchStartY;
+
+      // Require a clear horizontal swipe
+      if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+
+      const idx = PAGE_ORDER.indexOf(activePage);
+      if (idx === -1) return;
+
+      if (dx > 0 && idx < PAGE_ORDER.length - 1) {
+        // Swipe right: Add -> History -> Stats -> Budget
+        switchPage(PAGE_ORDER[idx + 1]);
+      } else if (dx < 0 && idx > 0) {
+        // Swipe left: Budget -> Stats -> History -> Add
+        switchPage(PAGE_ORDER[idx - 1]);
+      }
+    }, { passive: true });
 
     // 5. Edit or remove an expense by its unique ID
     function startEdit(item) {
@@ -2193,14 +2636,7 @@
       render();
     });
 
-    // Update the active month's budget live as the user edits it
-    budgetInput.addEventListener("input", function () {
-      const value = parseFloat(budgetInput.value);
-      const safeValue = !isNaN(value) && value >= 0 ? value : 0;
-      budgetsByMonth[activeMonth] = safeValue;
-      saveData();
-      render();
-    });
+    // Monthly Budget on the Add page is read-only (calculated from Category Budgets)
 
     // Month switcher buttons
     prevMonthBtn.addEventListener("click", function () {
@@ -2220,7 +2656,7 @@
       event.preventDefault(); // Stop the page from reloading
 
       const rawDescription = descInput.value.trim();
-      const amount = parseFloat(amountInput.value);
+      const amount = Math.round(parseFloat(amountInput.value));
       const category = categoryInput.value.trim();
       const date = dateInput.value || getTodayISO();
 
@@ -2305,7 +2741,7 @@
           csvEscape(item.date || ""),
           csvEscape(item.description),
           csvEscape(item.category),
-          csvEscape(item.amount.toFixed(2)),
+          csvEscape(Math.round(item.amount)),
         ].join(","));
       }
       const csvText = rows.join("\n");
@@ -2566,6 +3002,7 @@
         expenses: expenses,
         defaultBudget: defaultBudget,
         budgetsByMonth: budgetsByMonth,
+        categoryBudgetsByMonth: categoryBudgetsByMonth,
         customCategories: customCategories,
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -2624,6 +3061,9 @@
           }
           if (data.budgetsByMonth && typeof data.budgetsByMonth === "object") {
             budgetsByMonth = data.budgetsByMonth;
+          }
+          if (data.categoryBudgetsByMonth && typeof data.categoryBudgetsByMonth === "object") {
+            categoryBudgetsByMonth = data.categoryBudgetsByMonth;
           }
           if (Array.isArray(data.customCategories)) {
             customCategories = data.customCategories.filter(function (c) {
