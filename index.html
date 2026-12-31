@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expense Log — Step 10</title>
+  <title>Expense Log — Mobile Tabs</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -61,7 +61,7 @@
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 24px 16px;
+      padding: 16px 12px 84px;
       display: flex;
       justify-content: center;
       align-items: flex-start;
@@ -74,7 +74,7 @@
       width: 100%;
       max-width: 440px;
       border-radius: 16px;
-      padding: 24px;
+      padding: 20px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       transition: background-color 0.2s ease, border-color 0.2s ease;
@@ -223,6 +223,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
     }
 
     label {
@@ -239,6 +240,9 @@
 
     input,
     select {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       font-size: 0.95rem;
       padding: 10px 12px;
       border: 1px solid var(--border-strong);
@@ -257,13 +261,13 @@
 
     .form-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 10px;
     }
 
-    @media (max-width: 360px) {
+    @media (max-width: 420px) {
       .form-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -613,6 +617,111 @@
 
     .toast[hidden] {
       display: none;
+    }
+
+    /* 12. Auto-backup reminder banner & schedule control */
+    .backup-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: var(--text-strong);
+      flex-wrap: wrap;
+    }
+
+    .backup-banner[hidden] {
+      display: none;
+    }
+
+    .backup-banner-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .backup-banner-actions button {
+      font-size: 0.76rem;
+      padding: 6px 10px;
+      margin-top: 0;
+      border-radius: 6px;
+    }
+
+    .backup-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .backup-meta label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .backup-meta select {
+      width: auto;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+    }
+
+    /* 13. Multi-page tab views & mobile bottom navigation */
+    .tab-page[hidden] {
+      display: none;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: var(--shadow);
+      z-index: 40;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 8px;
+      margin-top: 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      background-color: var(--surface-hover);
+      color: var(--text-strong);
+    }
+
+    .nav-tab.active {
+      background-color: var(--accent);
+      color: #ffffff;
     }
 
     /* 8. Month switcher & 6-month expense graph */
@@ -1111,6 +1220,14 @@
       </form>
     </section>
 
+    <div class="backup-banner" id="backup-banner" hidden>
+      <span id="backup-banner-text">Time to back up your expenses as JSON.</span>
+      <div class="backup-banner-actions">
+        <button type="button" id="backup-now-btn">Backup Now</button>
+        <button type="button" class="secondary-btn" id="backup-later-btn">Later</button>
+      </div>
+    </div>
+
     <nav class="month-switcher" aria-label="Select month">
       <button type="button" class="month-nav-btn" id="prev-month-btn" aria-label="Previous month">‹</button>
       <div class="month-center">
@@ -1120,6 +1237,7 @@
       <button type="button" class="month-nav-btn" id="next-month-btn" aria-label="Next month">›</button>
     </nav>
 
+    <div class="tab-page" id="page-add" data-page="add">
     <section class="total-card" aria-live="polite">
       <div class="total-label" id="total-label">Spent This Month</div>
       <div class="total-amount" id="total-amount">₹0.00</div>
@@ -1192,7 +1310,9 @@
       </div>
       <div class="error" id="error-msg" role="alert"></div>
     </form>
+    </div>
 
+    <div class="tab-page" id="page-stats" data-page="stats" hidden>
     <section class="graph-section" aria-label="Monthly expense graph">
       <div class="graph-header">
         <h2>Monthly Expense Graph</h2>
@@ -1206,6 +1326,9 @@
       <div class="breakdown-list" id="breakdown-list"></div>
     </section>
 
+    </div>
+
+    <div class="tab-page" id="page-history" data-page="history" hidden>
     <section class="list-section">
       <div class="list-header">
         <h2>Your Expenses</h2>
@@ -1232,6 +1355,9 @@
       <ul id="expense-list"></ul>
     </section>
 
+    </div>
+
+    <div class="tab-page" id="page-stats-footer" data-page="stats" hidden>
     <section class="footer-actions" id="footer-actions">
       <button type="button" class="secondary-btn" id="export-btn">Export CSV</button>
       <button type="button" class="secondary-btn" id="backup-btn">Backup JSON</button>
@@ -1239,6 +1365,19 @@
       <button type="button" class="danger-btn" id="clear-btn">Clear all</button>
       <input type="file" id="restore-input" accept=".json,application/json" hidden />
     </section>
+
+    <div class="backup-meta">
+      <span id="last-backup-label">Last backup: Never</span>
+      <label for="backup-freq-select">
+        Backup reminder:
+        <select id="backup-freq-select">
+          <option value="off">Off</option>
+          <option value="1">Daily</option>
+          <option value="7">Weekly</option>
+          <option value="30">Monthly</option>
+        </select>
+      </label>
+    </div>
 
     <div class="confirm-bar" id="confirm-bar" hidden>
       <span id="confirm-text">Delete all expenses for this month?</span>
@@ -1248,8 +1387,16 @@
       </div>
     </div>
 
+    </div>
+
     <div class="toast" id="toast" role="status" hidden></div>
   </main>
+
+  <nav class="bottom-nav" id="bottom-nav" aria-label="App pages">
+    <button type="button" class="nav-tab active" data-target="add">Add</button>
+    <button type="button" class="nav-tab" data-target="history">History</button>
+    <button type="button" class="nav-tab" data-target="stats">Stats</button>
+  </nav>
 
   <script>
     // JavaScript: The memory and behavior of the app
@@ -1261,6 +1408,7 @@
     const STORAGE_KEY_CUSTOM_CATS = "expense_log_custom_categories_v8";
     const STORAGE_KEY_THEME = "expense_log_theme_v8";
     const STORAGE_KEY_AUTH = "expense_log_local_auth_v9";
+    const STORAGE_KEY_BACKUP_META = "expense_log_backup_meta_v11";
 
     const DEFAULT_CATEGORIES = ["Food", "Travel", "Bills", "Shopping", "Other"];
 
@@ -1268,11 +1416,13 @@
     let isDarkMode = false;
     let localAuth = null; // { username, passwordHash } stored locally only
     let isUnlocked = true;
+    let backupMeta = { lastBackupAt: null, freqDays: "7", snoozeUntil: null, lastSnapshotAt: null };
     let expenses = [];
     let defaultBudget = 5000;
     let budgetsByMonth = {};
     let activeMonth = getCurrentMonthKey();
     let activeFilter = "All";
+    let activePage = "add";
     let editingId = null;
     let searchQuery = "";
     let searchAllMonths = false;
@@ -1379,6 +1529,13 @@
             isUnlocked = false;
           }
         }
+        const savedBackupMeta = localStorage.getItem(STORAGE_KEY_BACKUP_META);
+        if (savedBackupMeta) {
+          const parsedMeta = JSON.parse(savedBackupMeta);
+          if (parsedMeta && typeof parsedMeta === "object") {
+            backupMeta = Object.assign(backupMeta, parsedMeta);
+          }
+        }
       } catch (err) {
         // Start fresh if saved data can't be read
       }
@@ -1453,6 +1610,15 @@
     const backupBtn = document.getElementById("backup-btn");
     const restoreBtn = document.getElementById("restore-btn");
     const restoreInput = document.getElementById("restore-input");
+    const backupBanner = document.getElementById("backup-banner");
+    const backupBannerText = document.getElementById("backup-banner-text");
+    const backupNowBtn = document.getElementById("backup-now-btn");
+    const backupLaterBtn = document.getElementById("backup-later-btn");
+    const lastBackupLabel = document.getElementById("last-backup-label");
+    const backupFreqSelect = document.getElementById("backup-freq-select");
+    const bottomNav = document.getElementById("bottom-nav");
+    const navTabs = document.querySelectorAll(".nav-tab");
+    const tabPages = document.querySelectorAll(".tab-page");
 
     // 3. Helpers for currency, dates, and brief status messages
     function formatMoney(value) {
@@ -1852,9 +2018,28 @@
       }
     }
 
+    // Page switcher for mobile bottom navigation tabs
+    function switchPage(pageName) {
+      activePage = pageName;
+      for (const page of tabPages) {
+        page.hidden = page.dataset.page !== pageName;
+      }
+      for (const tab of navTabs) {
+        tab.classList.toggle("active", tab.dataset.target === pageName);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    for (const tab of navTabs) {
+      tab.addEventListener("click", function () {
+        switchPage(tab.dataset.target);
+      });
+    }
+
     // 5. Edit or remove an expense by its unique ID
     function startEdit(item) {
       editingId = item.id;
+      switchPage("add");
       descInput.value = item.description;
       amountInput.value = item.amount;
       categoryInput.value = item.category;
@@ -1996,6 +2181,7 @@
 
       // Save to localStorage and update the screen
       saveData();
+      updateBackupStatusUI();
       render();
     });
 
@@ -2111,9 +2297,11 @@
       if (localAuth && !isUnlocked) {
         loginScreen.hidden = false;
         mainApp.hidden = true;
+        bottomNav.hidden = true;
       } else {
         loginScreen.hidden = true;
         mainApp.hidden = false;
+        bottomNav.hidden = false;
       }
       if (localAuth) {
         accountBtn.textContent = "Lock";
@@ -2223,10 +2411,57 @@
       }
     });
 
-    // 12. Full JSON Backup & Restore (moves expenses, budgets & custom categories)
-    backupBtn.addEventListener("click", function () {
+    // 12. Full JSON Backup, Restore & Smart Backup Reminders
+    function saveBackupMeta() {
+      try {
+        localStorage.setItem(STORAGE_KEY_BACKUP_META, JSON.stringify(backupMeta));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function updateBackupStatusUI() {
+      backupFreqSelect.value = backupMeta.freqDays;
+
+      if (backupMeta.lastBackupAt) {
+        const dt = new Date(backupMeta.lastBackupAt);
+        lastBackupLabel.textContent = "Last backup: " + dt.toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+      } else {
+        lastBackupLabel.textContent = "Last backup: Never";
+      }
+
+      if (backupMeta.freqDays === "off" || expenses.length === 0) {
+        backupBanner.hidden = true;
+        return;
+      }
+
+      const now = Date.now();
+      if (backupMeta.snoozeUntil && now < backupMeta.snoozeUntil) {
+        backupBanner.hidden = true;
+        return;
+      }
+
+      const freqMs = Number(backupMeta.freqDays) * 24 * 60 * 60 * 1000;
+      const lastTime = backupMeta.lastBackupAt ? new Date(backupMeta.lastBackupAt).getTime() : 0;
+      const overdue = !lastTime || (now - lastTime) >= freqMs;
+
+      if (overdue) {
+        backupBannerText.textContent = lastTime
+          ? "It has been a while since your last JSON backup."
+          : "Back up your " + expenses.length + " expense(s) as a JSON file.";
+        backupBanner.hidden = false;
+      } else {
+        backupBanner.hidden = true;
+      }
+    }
+
+    function downloadJsonBackup() {
       const payload = {
-        version: 10,
+        version: 11,
         exportedAt: new Date().toISOString(),
         expenses: expenses,
         defaultBudget: defaultBudget,
@@ -2242,7 +2477,29 @@
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
+
+      backupMeta.lastBackupAt = new Date().toISOString();
+      backupMeta.snoozeUntil = null;
+      saveBackupMeta();
+      updateBackupStatusUI();
       showToast("Backup downloaded (" + expenses.length + " total items).");
+    }
+
+    backupBtn.addEventListener("click", downloadJsonBackup);
+    backupNowBtn.addEventListener("click", downloadJsonBackup);
+
+    backupLaterBtn.addEventListener("click", function () {
+      // Snooze reminder for 24 hours
+      backupMeta.snoozeUntil = Date.now() + 24 * 60 * 60 * 1000;
+      saveBackupMeta();
+      updateBackupStatusUI();
+    });
+
+    backupFreqSelect.addEventListener("change", function () {
+      backupMeta.freqDays = backupFreqSelect.value;
+      backupMeta.snoozeUntil = null;
+      saveBackupMeta();
+      updateBackupStatusUI();
     });
 
     restoreBtn.addEventListener("click", function () {
@@ -2289,6 +2546,8 @@
     loadData();
     applyTheme();
     syncAuthView();
+    switchPage("add");
+    updateBackupStatusUI();
     budgetInput.value = getMonthBudget(activeMonth);
     dateInput.value = defaultDateForActiveMonth();
     render();
