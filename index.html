@@ -142,11 +142,36 @@
       margin-bottom: 0;
     }
 
+    .total-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
     .total-amount {
       font-size: 1.45rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.15;
+    }
+
+    .budget-pct-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .budget-pct-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .budget-pct-label {
+      font-size: 0.68rem;
+      opacity: 0.88;
+      line-height: 1.2;
     }
 
     .budget-row {
@@ -1410,25 +1435,25 @@
   </style>
 </head>
 <body>
-  <!-- Optional local login screen (shown only after you create credentials and lock) -->
+  <!-- Optional simple 4-digit PIN lock screen -->
   <section class="auth-card" id="login-screen" hidden>
     <h1>Expense Log</h1>
-    <p class="auth-subtitle">Enter your local login credentials to unlock.</p>
+    <p class="auth-subtitle">Enter your 4-digit PIN to unlock.</p>
     <form id="login-form" novalidate>
       <div class="field">
-        <label for="login-username">Username</label>
-        <input type="text" id="login-username" autocomplete="username" />
-      </div>
-      <div class="field">
-        <label for="login-password">Password</label>
-        <input type="password" id="login-password" autocomplete="current-password" />
+        <input
+          type="password"
+          id="login-password"
+          placeholder="Enter PIN"
+          maxlength="6"
+          inputmode="numeric"
+          autocomplete="off"
+          style="text-align:center;font-size:1.25rem;letter-spacing:0.3em;"
+        />
       </div>
       <button type="submit">Unlock</button>
       <div class="error" id="login-error" role="alert"></div>
     </form>
-    <div class="auth-note">
-      This login is stored locally in this browser only. It does not connect to an online server or sync across devices.
-    </div>
   </section>
 
   <!-- HTML: The visible structure of the app -->
@@ -1436,31 +1461,34 @@
     <header>
       <h1>Expense Log</h1>
       <div class="header-actions">
-        <button type="button" class="auth-btn" id="account-btn">Account</button>
+        <button type="button" class="auth-btn" id="account-btn">PIN</button>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">Dark</button>
       </div>
     </header>
 
     <section class="auth-panel" id="account-panel" hidden>
-      <h2 id="account-panel-title">Create Local Login</h2>
-      <p id="account-panel-desc">Optional: set a username and password to lock this app in your browser. Saved locally on this device only.</p>
+      <h2 id="account-panel-title">Set Quick PIN</h2>
+      <p id="account-panel-desc">Optional: choose a 4-digit PIN to lock this app on your phone.</p>
       <form class="auth-panel-form" id="account-form" novalidate>
-        <div class="field" id="acct-user-field">
-          <label for="acct-username">Username</label>
-          <input type="text" id="acct-username" placeholder="Choose a username" autocomplete="username" />
-        </div>
         <div class="field" id="acct-pass-field">
-          <label for="acct-password">Password</label>
-          <input type="password" id="acct-password" placeholder="At least 4 characters" autocomplete="new-password" />
+          <input
+            type="password"
+            id="acct-password"
+            placeholder="4-digit PIN"
+            maxlength="6"
+            inputmode="numeric"
+            autocomplete="off"
+            style="text-align:center;letter-spacing:0.2em;"
+          />
         </div>
         <div class="error" id="acct-error" role="alert"></div>
         <div class="auth-panel-actions" id="acct-create-actions">
-          <button type="submit" style="flex:1;">Save Login</button>
+          <button type="submit" style="flex:1;">Set PIN</button>
           <button type="button" class="secondary-btn" id="acct-close-btn">Close</button>
         </div>
         <div class="auth-panel-actions" id="acct-manage-actions" hidden>
-          <button type="button" class="secondary-btn" id="lock-now-btn" style="flex:1;">Lock App</button>
-          <button type="button" class="danger-btn" id="remove-login-btn">Remove Login</button>
+          <button type="button" class="secondary-btn" id="lock-now-btn" style="flex:1;">Lock Now</button>
+          <button type="button" class="danger-btn" id="remove-login-btn">Remove PIN</button>
           <button type="button" class="secondary-btn" id="acct-close-btn-2">Close</button>
         </div>
       </form>
@@ -1484,8 +1512,16 @@
     </nav>
 
     <section class="total-card" aria-live="polite">
-      <div class="total-label" id="total-label">Spent This Month</div>
-      <div class="total-amount" id="total-amount">₹0</div>
+      <div class="total-top-row">
+        <div>
+          <div class="total-label" id="total-label">Spent This Month</div>
+          <div class="total-amount" id="total-amount">₹0</div>
+        </div>
+        <div class="budget-pct-box">
+          <div class="budget-pct-value" id="budget-pct-value">0%</div>
+          <div class="budget-pct-label">of budget</div>
+        </div>
+      </div>
 
       <div class="budget-row">
         <label for="budget-input">Monthly Budget (₹)</label>
@@ -1846,7 +1882,7 @@
         const savedAuth = localStorage.getItem(STORAGE_KEY_AUTH);
         if (savedAuth) {
           const parsedAuth = JSON.parse(savedAuth);
-          if (parsedAuth && parsedAuth.username && parsedAuth.passwordHash && parsedAuth.salt) {
+          if (parsedAuth && parsedAuth.passwordHash && parsedAuth.salt) {
             localAuth = parsedAuth;
             isUnlocked = false;
           }
@@ -1872,6 +1908,7 @@
     const dateTrigger = document.getElementById("date-trigger");
     const errorMsg = document.getElementById("error-msg");
     const totalAmountEl = document.getElementById("total-amount");
+    const budgetPctValue = document.getElementById("budget-pct-value");
     const listEl = document.getElementById("expense-list");
     const budgetInput = document.getElementById("budget-input");
     const progressFill = document.getElementById("progress-fill");
@@ -1910,7 +1947,6 @@
     const newCatSave = document.getElementById("new-cat-save");
     const loginScreen = document.getElementById("login-screen");
     const loginForm = document.getElementById("login-form");
-    const loginUsername = document.getElementById("login-username");
     const loginPassword = document.getElementById("login-password");
     const loginError = document.getElementById("login-error");
     const mainApp = document.getElementById("main-app");
@@ -1919,9 +1955,7 @@
     const accountPanelTitle = document.getElementById("account-panel-title");
     const accountPanelDesc = document.getElementById("account-panel-desc");
     const accountForm = document.getElementById("account-form");
-    const acctUserField = document.getElementById("acct-user-field");
     const acctPassField = document.getElementById("acct-pass-field");
-    const acctUsername = document.getElementById("acct-username");
     const acctPassword = document.getElementById("acct-password");
     const acctError = document.getElementById("acct-error");
     const acctCreateActions = document.getElementById("acct-create-actions");
@@ -2214,7 +2248,9 @@
 
       // Restore original progress bar colors (mint <75%, amber 75-99%, coral over)
       if (monthlyBudget > 0) {
+        const rawPct = Math.round((total / monthlyBudget) * 100);
         const pct = Math.min((total / monthlyBudget) * 100, 100);
+        budgetPctValue.textContent = rawPct + "%";
         progressFill.style.width = pct + "%";
         progressFill.classList.remove("warn", "over");
 
@@ -2224,11 +2260,12 @@
           budgetStatus.textContent = "Over budget by " + formatMoney(Math.abs(remaining));
         } else if (pct >= 75) {
           progressFill.classList.add("warn");
-          budgetStatus.textContent = formatMoney(remaining) + " left (" + Math.round(pct) + "% used)";
+          budgetStatus.textContent = formatMoney(remaining) + " left (" + rawPct + "% used)";
         } else {
           budgetStatus.textContent = formatMoney(remaining) + " left in " + monthName;
         }
       } else {
+        budgetPctValue.textContent = "0%";
         progressFill.style.width = "0%";
         progressFill.classList.remove("warn", "over");
         budgetStatus.textContent = "Set category budgets in the Budget tab";
@@ -2712,6 +2749,7 @@
         amountInput.value = "";
         dateInput.value = defaultDateForActiveMonth();
         syncDateChip();
+        showToast("Added " + formatMoney(amount) + " to " + category + ".");
         descInput.focus();
       }
 
@@ -2841,17 +2879,15 @@
       }
       if (localAuth) {
         accountBtn.textContent = "Lock";
-        accountPanelTitle.textContent = "Local Login (" + localAuth.username + ")";
-        accountPanelDesc.textContent = "Your app is protected by a local browser login on this device.";
-        acctUserField.hidden = true;
+        accountPanelTitle.textContent = "PIN Lock Enabled";
+        accountPanelDesc.textContent = "Tap Lock Now to lock your app, or remove the PIN anytime.";
         acctPassField.hidden = true;
         acctCreateActions.hidden = true;
         acctManageActions.hidden = false;
       } else {
-        accountBtn.textContent = "Account";
-        accountPanelTitle.textContent = "Create Local Login";
-        accountPanelDesc.textContent = "Optional: set a username and password to lock this app in your browser. Saved locally on this device only.";
-        acctUserField.hidden = false;
+        accountBtn.textContent = "PIN";
+        accountPanelTitle.textContent = "Set Quick PIN";
+        accountPanelDesc.textContent = "Optional: choose a 4-digit PIN to lock this app on your phone.";
         acctPassField.hidden = false;
         acctCreateActions.hidden = false;
         acctManageActions.hidden = true;
@@ -2887,29 +2923,22 @@
     accountForm.addEventListener("submit", async function (event) {
       event.preventDefault();
       if (localAuth) return;
-      const username = acctUsername.value.trim();
-      const password = acctPassword.value;
-      if (!username) {
-        acctError.textContent = "Please enter a username.";
-        acctUsername.focus();
-        return;
-      }
-      if (password.length < 4) {
-        acctError.textContent = "Password must be at least 4 characters.";
+      const pin = acctPassword.value.trim();
+      if (pin.length < 4) {
+        acctError.textContent = "Enter at least 4 digits.";
         acctPassword.focus();
         return;
       }
       const salt = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 8);
-      const passwordHash = await hashPassword(password, salt);
-      localAuth = { username, salt, passwordHash };
+      const passwordHash = await hashPassword(pin, salt);
+      localAuth = { salt, passwordHash };
       isUnlocked = true;
       saveAuth();
-      acctUsername.value = "";
       acctPassword.value = "";
       acctError.textContent = "";
       accountPanel.hidden = true;
       syncAuthView();
-      showToast("Local login created for " + username + ".");
+      showToast("PIN lock enabled.");
     });
 
     lockNowBtn.addEventListener("click", function () {
@@ -2918,7 +2947,7 @@
       loginPassword.value = "";
       loginError.textContent = "";
       syncAuthView();
-      loginUsername.focus();
+      loginPassword.focus();
     });
 
     removeLoginBtn.addEventListener("click", function () {
@@ -2927,22 +2956,21 @@
       saveAuth();
       accountPanel.hidden = true;
       syncAuthView();
-      showToast("Local login removed.");
+      showToast("PIN removed.");
     });
 
     loginForm.addEventListener("submit", async function (event) {
       event.preventDefault();
       if (!localAuth) return;
-      const enteredUser = loginUsername.value.trim();
-      const enteredPass = loginPassword.value;
-      const hash = await hashPassword(enteredPass, localAuth.salt);
-      if (enteredUser === localAuth.username && hash === localAuth.passwordHash) {
+      const enteredPin = loginPassword.value.trim();
+      const hash = await hashPassword(enteredPin, localAuth.salt);
+      if (hash === localAuth.passwordHash) {
         isUnlocked = true;
         loginError.textContent = "";
         loginPassword.value = "";
         syncAuthView();
       } else {
-        loginError.textContent = "Incorrect username or password.";
+        loginError.textContent = "Incorrect PIN. Try again.";
         loginPassword.focus();
       }
     });
