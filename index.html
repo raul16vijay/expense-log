@@ -1,0 +1,2297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Log — Step 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* 1. Theme variables (light & dark mode) */
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f9fafb;
+      --surface-hover: #f3f4f6;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #1f2937;
+      --text-strong: #111827;
+      --text-muted: #6b7280;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --track: #f3f4f6;
+      --bar-bg: #eef2ff;
+      --bar-inactive: #c7d2fe;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --surface-hover: #334155;
+      --border: #334155;
+      --border-strong: #475569;
+      --text: #e2e8f0;
+      --text-strong: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --accent-border: rgba(129, 140, 248, 0.45);
+      --shadow: 0 12px 30px rgba(2, 6, 23, 0.45);
+      --track: #334155;
+      --bar-bg: #0f172a;
+      --bar-inactive: #475569;
+    }
+
+    /* Basic page reset & font */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* 2. Centered app card */
+    .app {
+      background: var(--surface);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    header {
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle,
+    .auth-btn {
+      background-color: var(--surface-alt);
+      color: var(--text-strong);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-top: 0;
+      font-size: 0.78rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .theme-toggle:hover,
+    .auth-btn:hover {
+      background-color: var(--surface-hover);
+    }
+
+    /* 3. Total spent summary card (always indigo; green/red is only on the bar) */
+    .total-card {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .total-label {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+
+    .total-amount {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .budget-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.85rem;
+    }
+
+    .budget-row label {
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 500;
+    }
+
+    #budget-input {
+      width: 112px;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: right;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    #budget-input:focus {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: #ffffff;
+      box-shadow: none;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: #6ee7b7;
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .progress-fill.warn {
+      background-color: #fcd34d;
+    }
+
+    .progress-fill.over {
+      background-color: #fca5a5;
+    }
+
+    .budget-status {
+      font-size: 0.82rem;
+      margin-top: 6px;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    /* 4. Form inputs & button */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input,
+    select,
+    button {
+      font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    input,
+    select {
+      font-size: 0.95rem;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background-color: var(--surface);
+      color: var(--text-strong);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 360px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button {
+      background-color: #4f46e5;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.05s ease;
+      margin-top: 4px;
+    }
+
+    button:hover {
+      background-color: #4338ca;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .error {
+      color: #dc2626;
+      font-size: 0.85rem;
+      min-height: 1.1em;
+    }
+
+    /* 5. Expense list */
+    .list-section h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      margin-bottom: 10px;
+    }
+
+    #expense-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .expense-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      gap: 12px;
+    }
+
+    .expense-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .expense-name {
+      font-size: 0.95rem;
+      color: var(--text-strong);
+      word-break: break-word;
+    }
+
+    .category-badge {
+      display: inline-block;
+      width: fit-content;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .category-badge[data-cat="Food"] { background: #fef3c7; color: #92400e; }
+    .category-badge[data-cat="Travel"] { background: #e0f2fe; color: #075985; }
+    .category-badge[data-cat="Bills"] { background: #fee2e2; color: #991b1b; }
+    .category-badge[data-cat="Shopping"] { background: #f3e8ff; color: #6b21a8; }
+    .category-badge[data-cat="Other"] { background: #e5e7eb; color: #374151; }
+
+    body.dark .category-badge[data-cat="Food"] { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    body.dark .category-badge[data-cat="Travel"] { background: rgba(14, 165, 233, 0.2); color: #7dd3fc; }
+    body.dark .category-badge[data-cat="Bills"] { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    body.dark .category-badge[data-cat="Shopping"] { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+    body.dark .category-badge[data-cat="Other"] { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+
+    .expense-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .expense-amount {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      white-space: nowrap;
+    }
+
+    .delete-btn {
+      background: transparent;
+      color: #9ca3af;
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1;
+      padding: 6px 8px;
+      margin-top: 0;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    .delete-btn:hover {
+      background-color: #fee2e2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 20px 12px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+    }
+
+    /* 6. Category breakdown & filter pills */
+    .breakdown-section {
+      margin-bottom: 22px;
+    }
+
+    .breakdown-section h2,
+    .list-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .breakdown-section h2 {
+      margin-bottom: 10px;
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .breakdown-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .breakdown-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .breakdown-fill {
+      height: 100%;
+      background-color: #14b8a6;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .breakdown-fill[data-cat="Food"] { background: #f59e0b; }
+    .breakdown-fill[data-cat="Travel"] { background: #0ea5e9; }
+    .breakdown-fill[data-cat="Bills"] { background: #ef4444; }
+    .breakdown-fill[data-cat="Shopping"] { background: #a855f7; }
+    .breakdown-fill[data-cat="Other"] { background: #6b7280; }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .filter-subtotal {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #4f46e5;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .filter-pill {
+      background-color: var(--surface-hover);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      margin-top: 0;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-strong);
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* 7. Expense meta row & footer actions */
+    .expense-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .expense-date {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-actions .secondary-btn {
+      flex: 1 1 auto;
+      min-width: 110px;
+    }
+
+    .secondary-btn {
+      flex: 1;
+      background-color: var(--surface-alt);
+      color: var(--text-strong);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      margin-top: 0;
+      border: 1px solid var(--border-strong);
+    }
+
+    .secondary-btn:hover {
+      background-color: var(--surface-hover);
+    }
+
+    .danger-btn {
+      background-color: transparent;
+      color: #ef4444;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      margin-top: 0;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .danger-btn:hover {
+      background-color: #fee2e2;
+    }
+
+    .confirm-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: #991b1b;
+    }
+
+    .confirm-bar[hidden] {
+      display: none;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .confirm-actions button {
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      margin-top: 0;
+    }
+
+    .btn-confirm-yes {
+      background-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .btn-confirm-yes:hover {
+      background-color: #b91c1c;
+    }
+
+    .btn-confirm-no {
+      background-color: #ffffff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+
+    .btn-confirm-no:hover {
+      background-color: #f3f4f6;
+    }
+
+    .toast {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #065f46;
+      background-color: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      text-align: center;
+    }
+
+    .toast[hidden] {
+      display: none;
+    }
+
+    /* 8. Month switcher & 6-month expense graph */
+    .month-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .month-nav-btn {
+      background-color: var(--surface);
+      color: var(--text-strong);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      margin-top: 0;
+      font-size: 1.15rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .month-nav-btn:hover {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .month-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .month-label {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .today-link {
+      background: transparent;
+      color: #4f46e5;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      margin-top: 0;
+      border-radius: 4px;
+    }
+
+    .today-link:hover {
+      background-color: #eef2ff;
+    }
+
+    .today-link[hidden] {
+      display: none;
+    }
+
+    .graph-section {
+      margin-bottom: 22px;
+      padding: 14px;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .graph-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .graph-header h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .graph-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 132px;
+      padding-top: 18px;
+    }
+
+    .bar-col {
+      background: transparent;
+      border: none;
+      margin-top: 0;
+      padding: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .bar-col:hover {
+      background: transparent;
+    }
+
+    .bar-col:hover .bar-rect {
+      opacity: 0.85;
+    }
+
+    .bar-value {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #6b7280;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .bar-track {
+      width: 100%;
+      max-width: 34px;
+      height: 82px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background-color: var(--bar-bg);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .bar-rect {
+      width: 100%;
+      background-color: var(--bar-inactive);
+      border-radius: 6px 6px 0 0;
+      transition: height 0.25s ease, background-color 0.2s ease;
+      min-height: 0;
+    }
+
+    .bar-col.active .bar-rect {
+      background-color: #4f46e5;
+    }
+
+    .bar-col.active .bar-value,
+    .bar-col.active .bar-month {
+      color: var(--text-strong);
+      font-weight: 700;
+    }
+
+    .bar-month {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: #6b7280;
+      line-height: 1;
+    }
+
+    /* 9. Edit mode & search bar */
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .form-actions button[type="submit"] {
+      flex: 1;
+      margin-top: 0;
+    }
+
+    .cancel-edit-btn {
+      background-color: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      padding: 12px 14px;
+      margin-top: 0;
+    }
+
+    .cancel-edit-btn:hover {
+      background-color: #e5e7eb;
+    }
+
+    .cancel-edit-btn[hidden] {
+      display: none;
+    }
+
+    .editing-banner {
+      background-color: #eef2ff;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .editing-banner[hidden] {
+      display: none;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .edit-btn {
+      background: transparent;
+      color: #6b7280;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 8px;
+      margin-top: 0;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    .edit-btn:hover {
+      background-color: #eef2ff;
+      color: #4f46e5;
+      border-color: #c7d2fe;
+    }
+
+    .expense-item.is-editing {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    /* 10. Inline custom category creator */
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .add-cat-toggle {
+      background: transparent;
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      margin-top: 0;
+      border-radius: 6px;
+    }
+
+    .add-cat-toggle:hover {
+      background-color: var(--accent-soft);
+    }
+
+    .new-cat-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      background-color: var(--surface-alt);
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+    }
+
+    .new-cat-row[hidden] {
+      display: none;
+    }
+
+    .new-cat-row input {
+      flex: 1;
+      font-size: 0.86rem;
+      padding: 7px 10px;
+      min-width: 0;
+    }
+
+    .new-cat-row button {
+      font-size: 0.82rem;
+      padding: 7px 12px;
+      margin-top: 0;
+      white-space: nowrap;
+    }
+
+    /* 11. Optional local login lock screen & modal */
+    .auth-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 380px;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-top: 40px;
+    }
+
+    .auth-card[hidden],
+    .app[hidden] {
+      display: none;
+    }
+
+    .auth-card h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 4px;
+    }
+
+    .auth-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .auth-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+
+    .auth-panel {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .auth-panel[hidden] {
+      display: none;
+    }
+
+    .auth-panel h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      margin-bottom: 4px;
+    }
+
+    .auth-panel p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .auth-panel-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 0;
+    }
+
+    .auth-panel-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .auth-panel-actions button {
+      margin-top: 0;
+      font-size: 0.84rem;
+      padding: 9px 12px;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    #search-input {
+      width: 100%;
+      font-size: 0.9rem;
+      padding: 9px 36px 9px 12px;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 1.05rem;
+      line-height: 1;
+      padding: 4px 8px;
+      margin-top: 0;
+      border-radius: 6px;
+    }
+
+    .search-clear-btn:hover {
+      background-color: #f3f4f6;
+      color: #374151;
+    }
+
+    .search-clear-btn[hidden] {
+      display: none;
+    }
+
+    .search-scope {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      color: #6b7280;
+    }
+
+    .search-scope label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #4b5563;
+      cursor: pointer;
+    }
+
+    .search-scope input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      padding: 0;
+      accent-color: #4f46e5;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- Optional local login screen (shown only after you create credentials and lock) -->
+  <section class="auth-card" id="login-screen" hidden>
+    <h1>Expense Log</h1>
+    <p class="auth-subtitle">Enter your local login credentials to unlock.</p>
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="login-username">Username</label>
+        <input type="text" id="login-username" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" autocomplete="current-password" />
+      </div>
+      <button type="submit">Unlock</button>
+      <div class="error" id="login-error" role="alert"></div>
+    </form>
+    <div class="auth-note">
+      This login is stored locally in this browser only. It does not connect to an online server or sync across devices.
+    </div>
+  </section>
+
+  <!-- HTML: The visible structure of the app -->
+  <main class="app" id="main-app">
+    <header>
+      <div>
+        <h1>Expense Log</h1>
+        <p>Track monthly budgets, categories &amp; spending</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="auth-btn" id="account-btn">Account</button>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">Dark</button>
+      </div>
+    </header>
+
+    <section class="auth-panel" id="account-panel" hidden>
+      <h2 id="account-panel-title">Create Local Login</h2>
+      <p id="account-panel-desc">Optional: set a username and password to lock this app in your browser. Saved locally on this device only.</p>
+      <form class="auth-panel-form" id="account-form" novalidate>
+        <div class="field" id="acct-user-field">
+          <label for="acct-username">Username</label>
+          <input type="text" id="acct-username" placeholder="Choose a username" autocomplete="username" />
+        </div>
+        <div class="field" id="acct-pass-field">
+          <label for="acct-password">Password</label>
+          <input type="password" id="acct-password" placeholder="At least 4 characters" autocomplete="new-password" />
+        </div>
+        <div class="error" id="acct-error" role="alert"></div>
+        <div class="auth-panel-actions" id="acct-create-actions">
+          <button type="submit" style="flex:1;">Save Login</button>
+          <button type="button" class="secondary-btn" id="acct-close-btn">Close</button>
+        </div>
+        <div class="auth-panel-actions" id="acct-manage-actions" hidden>
+          <button type="button" class="secondary-btn" id="lock-now-btn" style="flex:1;">Lock App</button>
+          <button type="button" class="danger-btn" id="remove-login-btn">Remove Login</button>
+          <button type="button" class="secondary-btn" id="acct-close-btn-2">Close</button>
+        </div>
+      </form>
+    </section>
+
+    <nav class="month-switcher" aria-label="Select month">
+      <button type="button" class="month-nav-btn" id="prev-month-btn" aria-label="Previous month">‹</button>
+      <div class="month-center">
+        <span class="month-label" id="month-label">December 2026</span>
+        <button type="button" class="today-link" id="today-btn" hidden>Back to current month</button>
+      </div>
+      <button type="button" class="month-nav-btn" id="next-month-btn" aria-label="Next month">›</button>
+    </nav>
+
+    <section class="total-card" aria-live="polite">
+      <div class="total-label" id="total-label">Spent This Month</div>
+      <div class="total-amount" id="total-amount">₹0.00</div>
+
+      <div class="budget-row">
+        <label for="budget-input">Monthly Budget (₹)</label>
+        <input
+          type="number"
+          id="budget-input"
+          min="0"
+          step="100"
+          value="5000"
+          inputmode="decimal"
+        />
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="budget-status" id="budget-status">₹5,000.00 left in your budget</div>
+    </section>
+
+    <form id="expense-form" novalidate>
+      <div class="field">
+        <label for="desc-input">What did you spend on?</label>
+        <input
+          type="text"
+          id="desc-input"
+          placeholder="e.g., Chai, Auto fare, Groceries"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label for="amount-input">Amount (₹)</label>
+          <input
+            type="number"
+            id="amount-input"
+            placeholder="e.g., 120"
+            min="0.01"
+            step="0.01"
+            inputmode="decimal"
+          />
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="category-input">Category</label>
+            <button type="button" class="add-cat-toggle" id="add-cat-toggle">+ New</button>
+          </div>
+          <select id="category-input"></select>
+        </div>
+      </div>
+
+      <div class="new-cat-row" id="new-cat-row" hidden>
+        <input type="text" id="new-cat-input" placeholder="e.g., Health, Subscriptions" maxlength="24" autocomplete="off" />
+        <button type="button" id="new-cat-save">Add</button>
+      </div>
+
+      <div class="field">
+        <label for="date-input">Date</label>
+        <input type="date" id="date-input" />
+      </div>
+
+      <div class="editing-banner" id="editing-banner" hidden>Editing an existing expense — make changes and click Save Changes.</div>
+      <div class="form-actions">
+        <button type="submit" id="submit-btn">Add Expense</button>
+        <button type="button" class="cancel-edit-btn" id="cancel-edit-btn" hidden>Cancel</button>
+      </div>
+      <div class="error" id="error-msg" role="alert"></div>
+    </form>
+
+    <section class="graph-section" aria-label="Monthly expense graph">
+      <div class="graph-header">
+        <h2>Monthly Expense Graph</h2>
+        <span class="graph-hint">Tap a bar to switch month</span>
+      </div>
+      <div class="bar-chart" id="bar-chart"></div>
+    </section>
+
+    <section class="breakdown-section" id="breakdown-section" hidden>
+      <h2>Spending by Category</h2>
+      <div class="breakdown-list" id="breakdown-list"></div>
+    </section>
+
+    <section class="list-section">
+      <div class="list-header">
+        <h2>Your Expenses</h2>
+        <span class="filter-subtotal" id="filter-subtotal"></span>
+      </div>
+      <div class="search-box">
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Search description or category..."
+          aria-label="Search expenses"
+          autocomplete="off"
+        />
+        <button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="Clear search" hidden>×</button>
+      </div>
+      <div class="search-scope" id="search-scope" hidden>
+        <label>
+          <input type="checkbox" id="search-all-months" />
+          Search across all months
+        </label>
+        <span id="search-count"></span>
+      </div>
+      <div class="filter-pills" id="filter-pills" role="group" aria-label="Filter expenses by category"></div>
+      <ul id="expense-list"></ul>
+    </section>
+
+    <section class="footer-actions" id="footer-actions">
+      <button type="button" class="secondary-btn" id="export-btn">Export CSV</button>
+      <button type="button" class="secondary-btn" id="backup-btn">Backup JSON</button>
+      <button type="button" class="secondary-btn" id="restore-btn">Restore JSON</button>
+      <button type="button" class="danger-btn" id="clear-btn">Clear all</button>
+      <input type="file" id="restore-input" accept=".json,application/json" hidden />
+    </section>
+
+    <div class="confirm-bar" id="confirm-bar" hidden>
+      <span id="confirm-text">Delete all expenses for this month?</span>
+      <div class="confirm-actions">
+        <button type="button" class="btn-confirm-yes" id="confirm-yes">Yes, clear</button>
+        <button type="button" class="btn-confirm-no" id="confirm-no">Cancel</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+  </main>
+
+  <script>
+    // JavaScript: The memory and behavior of the app
+
+    // 1. State: expenses, budgets, custom categories & theme saved in localStorage
+    const STORAGE_KEY_EXPENSES = "expense_log_items_v3";
+    const STORAGE_KEY_BUDGET = "expense_log_budget_v3";
+    const STORAGE_KEY_BUDGETS_MAP = "expense_log_budgets_by_month_v6";
+    const STORAGE_KEY_CUSTOM_CATS = "expense_log_custom_categories_v8";
+    const STORAGE_KEY_THEME = "expense_log_theme_v8";
+    const STORAGE_KEY_AUTH = "expense_log_local_auth_v9";
+
+    const DEFAULT_CATEGORIES = ["Food", "Travel", "Bills", "Shopping", "Other"];
+
+    let customCategories = [];
+    let isDarkMode = false;
+    let localAuth = null; // { username, passwordHash } stored locally only
+    let isUnlocked = true;
+    let expenses = [];
+    let defaultBudget = 5000;
+    let budgetsByMonth = {};
+    let activeMonth = getCurrentMonthKey();
+    let activeFilter = "All";
+    let editingId = null;
+    let searchQuery = "";
+    let searchAllMonths = false;
+
+    function getAllCategories() {
+      return DEFAULT_CATEGORIES.concat(customCategories);
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle("dark", isDarkMode);
+      themeToggle.textContent = isDarkMode ? "Light" : "Dark";
+      themeToggle.setAttribute("aria-label", isDarkMode ? "Switch to light mode" : "Switch to dark mode");
+    }
+
+    // Simple password hashing for local browser lock (not a cloud auth system)
+    async function hashPassword(text, salt) {
+      const combined = salt + ":" + text;
+      if (window.crypto && window.crypto.subtle) {
+        const bytes = new TextEncoder().encode(combined);
+        const buf = await window.crypto.subtle.digest("SHA-256", bytes);
+        return Array.from(new Uint8Array(buf)).map(function (b) {
+          return b.toString(16).padStart(2, "0");
+        }).join("");
+      }
+      // Fallback hash if crypto.subtle is unavailable
+      let h = 2166136261;
+      for (let i = 0; i < combined.length; i++) {
+        h ^= combined.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "fb_" + (h >>> 0).toString(16);
+    }
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    }
+
+    function getMonthBudget(monthKey) {
+      if (Object.prototype.hasOwnProperty.call(budgetsByMonth, monthKey)) {
+        return budgetsByMonth[monthKey];
+      }
+      return defaultBudget;
+    }
+
+    // Safely save data in the browser's localStorage
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_EXPENSES, JSON.stringify(expenses));
+        localStorage.setItem(STORAGE_KEY_BUDGET, String(defaultBudget));
+        localStorage.setItem(STORAGE_KEY_BUDGETS_MAP, JSON.stringify(budgetsByMonth));
+        localStorage.setItem(STORAGE_KEY_CUSTOM_CATS, JSON.stringify(customCategories));
+        localStorage.setItem(STORAGE_KEY_THEME, isDarkMode ? "dark" : "light");
+      } catch (err) {
+        // Ignore if storage is unavailable
+      }
+    }
+
+    // Safely load previously saved data when the app opens
+    function loadData() {
+      try {
+        const savedExpenses = localStorage.getItem(STORAGE_KEY_EXPENSES);
+        if (savedExpenses) {
+          const parsed = JSON.parse(savedExpenses);
+          if (Array.isArray(parsed)) {
+            expenses = parsed.map(function (item) {
+              // Ensure older expenses without a date still belong to a month
+              return item.date ? item : Object.assign({}, item, { date: getTodayISO() });
+            });
+          }
+        }
+        const savedBudget = localStorage.getItem(STORAGE_KEY_BUDGET);
+        if (savedBudget !== null) {
+          const parsedBudget = parseFloat(savedBudget);
+          if (!isNaN(parsedBudget) && parsedBudget >= 0) {
+            defaultBudget = parsedBudget;
+          }
+        }
+        const savedMap = localStorage.getItem(STORAGE_KEY_BUDGETS_MAP);
+        if (savedMap) {
+          const parsedMap = JSON.parse(savedMap);
+          if (parsedMap && typeof parsedMap === "object") {
+            budgetsByMonth = parsedMap;
+          }
+        }
+        const savedCats = localStorage.getItem(STORAGE_KEY_CUSTOM_CATS);
+        if (savedCats) {
+          const parsedCats = JSON.parse(savedCats);
+          if (Array.isArray(parsedCats)) {
+            customCategories = parsedCats.filter(function (c) {
+              return typeof c === "string" && c.trim().length > 0 && !DEFAULT_CATEGORIES.includes(c);
+            });
+          }
+        }
+        const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+        if (savedTheme === "dark") {
+          isDarkMode = true;
+        }
+        const savedAuth = localStorage.getItem(STORAGE_KEY_AUTH);
+        if (savedAuth) {
+          const parsedAuth = JSON.parse(savedAuth);
+          if (parsedAuth && parsedAuth.username && parsedAuth.passwordHash && parsedAuth.salt) {
+            localAuth = parsedAuth;
+            isUnlocked = false;
+          }
+        }
+      } catch (err) {
+        // Start fresh if saved data can't be read
+      }
+    }
+
+    // 2. Grab references to the HTML elements we need to read or update
+    const form = document.getElementById("expense-form");
+    const descInput = document.getElementById("desc-input");
+    const amountInput = document.getElementById("amount-input");
+    const categoryInput = document.getElementById("category-input");
+    const dateInput = document.getElementById("date-input");
+    const errorMsg = document.getElementById("error-msg");
+    const totalAmountEl = document.getElementById("total-amount");
+    const listEl = document.getElementById("expense-list");
+    const budgetInput = document.getElementById("budget-input");
+    const progressFill = document.getElementById("progress-fill");
+    const budgetStatus = document.getElementById("budget-status");
+    const breakdownSection = document.getElementById("breakdown-section");
+    const breakdownList = document.getElementById("breakdown-list");
+    const filterPills = document.getElementById("filter-pills");
+    const filterSubtotal = document.getElementById("filter-subtotal");
+    const footerActions = document.getElementById("footer-actions");
+    const exportBtn = document.getElementById("export-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const confirmBar = document.getElementById("confirm-bar");
+    const confirmYes = document.getElementById("confirm-yes");
+    const confirmNo = document.getElementById("confirm-no");
+    const toastEl = document.getElementById("toast");
+    const prevMonthBtn = document.getElementById("prev-month-btn");
+    const nextMonthBtn = document.getElementById("next-month-btn");
+    const todayBtn = document.getElementById("today-btn");
+    const monthLabelEl = document.getElementById("month-label");
+    const totalLabelEl = document.getElementById("total-label");
+    const barChartEl = document.getElementById("bar-chart");
+    const confirmTextEl = document.getElementById("confirm-text");
+    const submitBtn = document.getElementById("submit-btn");
+    const cancelEditBtn = document.getElementById("cancel-edit-btn");
+    const editingBanner = document.getElementById("editing-banner");
+    const searchInput = document.getElementById("search-input");
+    const searchClearBtn = document.getElementById("search-clear-btn");
+    const searchScopeEl = document.getElementById("search-scope");
+    const searchAllMonthsCheckbox = document.getElementById("search-all-months");
+    const searchCountEl = document.getElementById("search-count");
+    const themeToggle = document.getElementById("theme-toggle");
+    const totalCardEl = document.querySelector(".total-card");
+    const addCatToggle = document.getElementById("add-cat-toggle");
+    const newCatRow = document.getElementById("new-cat-row");
+    const newCatInput = document.getElementById("new-cat-input");
+    const newCatSave = document.getElementById("new-cat-save");
+    const loginScreen = document.getElementById("login-screen");
+    const loginForm = document.getElementById("login-form");
+    const loginUsername = document.getElementById("login-username");
+    const loginPassword = document.getElementById("login-password");
+    const loginError = document.getElementById("login-error");
+    const mainApp = document.getElementById("main-app");
+    const accountBtn = document.getElementById("account-btn");
+    const accountPanel = document.getElementById("account-panel");
+    const accountPanelTitle = document.getElementById("account-panel-title");
+    const accountPanelDesc = document.getElementById("account-panel-desc");
+    const accountForm = document.getElementById("account-form");
+    const acctUserField = document.getElementById("acct-user-field");
+    const acctPassField = document.getElementById("acct-pass-field");
+    const acctUsername = document.getElementById("acct-username");
+    const acctPassword = document.getElementById("acct-password");
+    const acctError = document.getElementById("acct-error");
+    const acctCreateActions = document.getElementById("acct-create-actions");
+    const acctManageActions = document.getElementById("acct-manage-actions");
+    const acctCloseBtn = document.getElementById("acct-close-btn");
+    const acctCloseBtn2 = document.getElementById("acct-close-btn-2");
+    const lockNowBtn = document.getElementById("lock-now-btn");
+    const removeLoginBtn = document.getElementById("remove-login-btn");
+    const backupBtn = document.getElementById("backup-btn");
+    const restoreBtn = document.getElementById("restore-btn");
+    const restoreInput = document.getElementById("restore-input");
+
+    // 3. Helpers for currency, dates, and brief status messages
+    function formatMoney(value) {
+      return "₹" + value.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + d;
+    }
+
+    function formatShortMoney(value) {
+      if (value === 0) return "₹0";
+      if (value >= 1000) {
+        const k = value / 1000;
+        return "₹" + (k % 1 === 0 ? k.toFixed(0) : k.toFixed(1)) + "k";
+      }
+      return "₹" + Math.round(value);
+    }
+
+    function shiftMonthKey(monthKey, delta) {
+      const parts = monthKey.split("-");
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1 + delta, 1);
+      return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0");
+    }
+
+    function formatMonthLabel(monthKey, shortFormat) {
+      const parts = monthKey.split("-");
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+      if (shortFormat) {
+        return dt.toLocaleDateString("en-IN", { month: "short" });
+      }
+      return dt.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    }
+
+    function getExpenseMonth(item) {
+      if (item.date && item.date.length >= 7) {
+        return item.date.slice(0, 7);
+      }
+      return getCurrentMonthKey();
+    }
+
+    function defaultDateForActiveMonth() {
+      return activeMonth === getCurrentMonthKey() ? getTodayISO() : activeMonth + "-01";
+    }
+
+    function setActiveMonth(newMonthKey) {
+      activeMonth = newMonthKey;
+      activeFilter = "All";
+      confirmBar.hidden = true;
+      budgetInput.value = getMonthBudget(activeMonth);
+      dateInput.value = defaultDateForActiveMonth();
+      render();
+    }
+
+    function formatDate(isoDate) {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return dt.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.hidden = false;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toastEl.hidden = true;
+      }, 2600);
+    }
+
+    // Draw the 6-month expense bar chart ending on the selected month
+    function renderMonthlyGraph() {
+      const monthTotals = {};
+      for (const item of expenses) {
+        const key = getExpenseMonth(item);
+        monthTotals[key] = (monthTotals[key] || 0) + item.amount;
+      }
+
+      const monthKeys = [];
+      for (let i = -5; i <= 0; i++) {
+        monthKeys.push(shiftMonthKey(activeMonth, i));
+      }
+
+      let maxTotal = 0;
+      for (const key of monthKeys) {
+        if ((monthTotals[key] || 0) > maxTotal) {
+          maxTotal = monthTotals[key] || 0;
+        }
+      }
+
+      barChartEl.innerHTML = "";
+      for (const key of monthKeys) {
+        const amount = monthTotals[key] || 0;
+        const heightPct = maxTotal > 0 ? Math.round((amount / maxTotal) * 100) : 0;
+        const isActive = key === activeMonth;
+        const monthBudget = getMonthBudget(key);
+        const isOver = monthBudget > 0 && amount > monthBudget;
+
+        const col = document.createElement("button");
+        col.type = "button";
+        col.className = "bar-col" + (isActive ? " active" : "") + (isOver ? " over" : "");
+        col.setAttribute("aria-label", formatMonthLabel(key, false) + ": " + formatMoney(amount));
+        col.addEventListener("click", function () {
+          if (key !== activeMonth) {
+            setActiveMonth(key);
+          }
+        });
+
+        const val = document.createElement("span");
+        val.className = "bar-value";
+        val.textContent = formatShortMoney(amount);
+
+        const track = document.createElement("div");
+        track.className = "bar-track";
+
+        const rect = document.createElement("div");
+        rect.className = "bar-rect";
+        rect.style.height = (amount > 0 ? Math.max(heightPct, 6) : 0) + "%";
+        track.appendChild(rect);
+
+        const label = document.createElement("span");
+        label.className = "bar-month";
+        label.textContent = formatMonthLabel(key, true);
+
+        col.appendChild(val);
+        col.appendChild(track);
+        col.appendChild(label);
+        barChartEl.appendChild(col);
+      }
+    }
+
+    // 4. Draw everything for the active month
+    function render() {
+      const monthName = formatMonthLabel(activeMonth, false);
+      const monthlyBudget = getMonthBudget(activeMonth);
+      monthLabelEl.textContent = monthName;
+      totalLabelEl.textContent = "Spent in " + monthName;
+      todayBtn.hidden = activeMonth === getCurrentMonthKey();
+      confirmTextEl.textContent = "Delete all expenses in " + monthName + "?";
+
+      const monthExpenses = expenses.filter(function (item) {
+        return getExpenseMonth(item) === activeMonth;
+      });
+
+      let total = 0;
+      for (const item of monthExpenses) {
+        total += item.amount;
+      }
+      totalAmountEl.textContent = formatMoney(total);
+
+      // Restore original progress bar colors (mint <75%, amber 75-99%, coral over)
+      if (monthlyBudget > 0) {
+        const pct = Math.min((total / monthlyBudget) * 100, 100);
+        progressFill.style.width = pct + "%";
+        progressFill.classList.remove("warn", "over");
+
+        const remaining = monthlyBudget - total;
+        if (remaining < 0) {
+          progressFill.classList.add("over");
+          budgetStatus.textContent = "Over budget by " + formatMoney(Math.abs(remaining));
+        } else if (pct >= 75) {
+          progressFill.classList.add("warn");
+          budgetStatus.textContent = formatMoney(remaining) + " left (" + Math.round(pct) + "% used)";
+        } else {
+          budgetStatus.textContent = formatMoney(remaining) + " left in " + monthName;
+        }
+      } else {
+        progressFill.style.width = "0%";
+        progressFill.classList.remove("warn", "over");
+        budgetStatus.textContent = "Set a monthly budget above to track your limit";
+      }
+
+      // Draw the 6-month comparison bar chart
+      renderMonthlyGraph();
+
+      const allCategories = getAllCategories();
+
+      // Keep the category dropdown options synced with custom categories
+      const prevSelectedCat = categoryInput.value;
+      categoryInput.innerHTML = "";
+      for (const cat of allCategories) {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        categoryInput.appendChild(opt);
+      }
+      if (allCategories.includes(prevSelectedCat)) {
+        categoryInput.value = prevSelectedCat;
+      }
+
+      // Render category breakdown bars (for the active month)
+      if (monthExpenses.length > 0 && total > 0) {
+        breakdownSection.hidden = false;
+        const totalsByCat = {};
+        for (const cat of allCategories) totalsByCat[cat] = 0;
+        for (const item of monthExpenses) {
+          totalsByCat[item.category] = (totalsByCat[item.category] || 0) + item.amount;
+        }
+
+        breakdownList.innerHTML = "";
+        for (const cat of allCategories) {
+          const catTotal = totalsByCat[cat];
+          if (!catTotal || catTotal <= 0) continue;
+          const pct = Math.round((catTotal / total) * 100);
+
+          const row = document.createElement("div");
+          row.className = "breakdown-row";
+
+          const meta = document.createElement("div");
+          meta.className = "breakdown-meta";
+          const left = document.createElement("span");
+          left.textContent = cat + " (" + pct + "%)";
+          const right = document.createElement("span");
+          right.textContent = formatMoney(catTotal);
+          meta.appendChild(left);
+          meta.appendChild(right);
+
+          const track = document.createElement("div");
+          track.className = "breakdown-track";
+          const fill = document.createElement("div");
+          fill.className = "breakdown-fill";
+          fill.dataset.cat = cat;
+          fill.style.width = pct + "%";
+          track.appendChild(fill);
+
+          row.appendChild(meta);
+          row.appendChild(track);
+          breakdownList.appendChild(row);
+        }
+      } else {
+        breakdownSection.hidden = true;
+      }
+
+      // Render filter pills
+      filterPills.innerHTML = "";
+      const filterOptions = ["All"].concat(allCategories);
+      for (const option of filterOptions) {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "filter-pill" + (activeFilter === option ? " active" : "");
+        pill.textContent = option;
+        pill.addEventListener("click", function () {
+          activeFilter = option;
+          render();
+        });
+        filterPills.appendChild(pill);
+      }
+
+      // Apply search query (current month or across all months) and category filter
+      const trimmedQuery = searchQuery.trim().toLowerCase();
+      const hasSearch = trimmedQuery.length > 0;
+      searchClearBtn.hidden = !hasSearch;
+      searchScopeEl.hidden = !hasSearch;
+
+      const baseExpenses = hasSearch && searchAllMonths ? expenses : monthExpenses;
+      const visibleExpenses = baseExpenses.filter(function (item) {
+        const matchesCat = activeFilter === "All" || item.category === activeFilter;
+        if (!matchesCat) return false;
+        if (!hasSearch) return true;
+        return (
+          item.description.toLowerCase().includes(trimmedQuery) ||
+          item.category.toLowerCase().includes(trimmedQuery) ||
+          (item.date && formatDate(item.date).toLowerCase().includes(trimmedQuery))
+        );
+      });
+
+      if (hasSearch) {
+        searchCountEl.textContent = visibleExpenses.length + (visibleExpenses.length === 1 ? " match" : " matches");
+      } else {
+        searchCountEl.textContent = "";
+      }
+
+      if ((activeFilter !== "All" || hasSearch) && visibleExpenses.length > 0) {
+        let filteredTotal = 0;
+        for (const item of visibleExpenses) filteredTotal += item.amount;
+        if (hasSearch && searchAllMonths) {
+          filterSubtotal.textContent = formatMoney(filteredTotal) + " found";
+        } else if (activeFilter !== "All") {
+          filterSubtotal.textContent = formatMoney(filteredTotal) + " in " + activeFilter;
+        } else {
+          filterSubtotal.textContent = formatMoney(filteredTotal) + " matching";
+        }
+      } else {
+        filterSubtotal.textContent = "";
+      }
+
+      listEl.innerHTML = "";
+
+      // Keep Backup/Restore accessible even on an empty month; toggle Export/Clear
+      exportBtn.hidden = monthExpenses.length === 0;
+      clearBtn.hidden = monthExpenses.length === 0;
+      if (baseExpenses.length === 0) {
+        confirmBar.hidden = true;
+        const empty = document.createElement("li");
+        empty.className = "empty-state";
+        empty.textContent = hasSearch && searchAllMonths
+          ? "No expenses saved yet."
+          : "No expenses in " + monthName + " yet. Add one above!";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      if (visibleExpenses.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-state";
+        if (hasSearch) {
+          empty.textContent = 'No matches for "' + searchQuery.trim() + '"' + (searchAllMonths ? "." : " in " + monthName + ". Try searching all months.");
+        } else {
+          empty.textContent = "No expenses in " + activeFilter + " yet.";
+        }
+        listEl.appendChild(empty);
+        return;
+      }
+
+      for (const item of visibleExpenses) {
+        const li = document.createElement("li");
+        li.className = "expense-item" + (editingId === item.id ? " is-editing" : "");
+
+        // Left side: description + category badge
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "expense-info";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "expense-name";
+        nameSpan.textContent = item.description;
+
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "expense-meta";
+
+        const badge = document.createElement("span");
+        badge.className = "category-badge";
+        badge.dataset.cat = item.category;
+        badge.textContent = item.category;
+        metaDiv.appendChild(badge);
+
+        if (item.date) {
+          const dateSpan = document.createElement("span");
+          dateSpan.className = "expense-date";
+          dateSpan.textContent = formatDate(item.date);
+          metaDiv.appendChild(dateSpan);
+        }
+
+        infoDiv.appendChild(nameSpan);
+        infoDiv.appendChild(metaDiv);
+
+        // Right side: amount + delete button
+        const rightDiv = document.createElement("div");
+        rightDiv.className = "expense-right";
+
+        const amountSpan = document.createElement("span");
+        amountSpan.className = "expense-amount";
+        amountSpan.textContent = formatMoney(item.amount);
+
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "item-actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "edit-btn";
+        editBtn.textContent = editingId === item.id ? "Editing" : "Edit";
+        editBtn.setAttribute("aria-label", "Edit " + item.description);
+        editBtn.addEventListener("click", function () {
+          startEdit(item);
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "delete-btn";
+        delBtn.textContent = "×";
+        delBtn.setAttribute("aria-label", "Delete " + item.description);
+        delBtn.addEventListener("click", function () {
+          deleteExpense(item.id);
+        });
+
+        actionsDiv.appendChild(editBtn);
+        actionsDiv.appendChild(delBtn);
+
+        rightDiv.appendChild(amountSpan);
+        rightDiv.appendChild(actionsDiv);
+
+        li.appendChild(infoDiv);
+        li.appendChild(rightDiv);
+        listEl.appendChild(li);
+      }
+    }
+
+    // 5. Edit or remove an expense by its unique ID
+    function startEdit(item) {
+      editingId = item.id;
+      descInput.value = item.description;
+      amountInput.value = item.amount;
+      categoryInput.value = item.category;
+      dateInput.value = item.date || getTodayISO();
+      submitBtn.textContent = "Save Changes";
+      cancelEditBtn.hidden = false;
+      editingBanner.hidden = false;
+      errorMsg.textContent = "";
+      descInput.focus();
+      form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      render();
+    }
+
+    function exitEditMode() {
+      editingId = null;
+      submitBtn.textContent = "Add Expense";
+      cancelEditBtn.hidden = true;
+      editingBanner.hidden = true;
+      descInput.value = "";
+      amountInput.value = "";
+      dateInput.value = defaultDateForActiveMonth();
+      errorMsg.textContent = "";
+      render();
+    }
+
+    cancelEditBtn.addEventListener("click", exitEditMode);
+
+    function deleteExpense(id) {
+      expenses = expenses.filter(function (item) {
+        return item.id !== id;
+      });
+      if (editingId === id) {
+        exitEditMode();
+      }
+      saveData();
+      render();
+    }
+
+    // Search bar listeners
+    searchInput.addEventListener("input", function () {
+      searchQuery = searchInput.value;
+      render();
+    });
+
+    searchClearBtn.addEventListener("click", function () {
+      searchQuery = "";
+      searchInput.value = "";
+      searchInput.focus();
+      render();
+    });
+
+    searchAllMonthsCheckbox.addEventListener("change", function () {
+      searchAllMonths = searchAllMonthsCheckbox.checked;
+      render();
+    });
+
+    // Update the active month's budget live as the user edits it
+    budgetInput.addEventListener("input", function () {
+      const value = parseFloat(budgetInput.value);
+      const safeValue = !isNaN(value) && value >= 0 ? value : 0;
+      budgetsByMonth[activeMonth] = safeValue;
+      saveData();
+      render();
+    });
+
+    // Month switcher buttons
+    prevMonthBtn.addEventListener("click", function () {
+      setActiveMonth(shiftMonthKey(activeMonth, -1));
+    });
+
+    nextMonthBtn.addEventListener("click", function () {
+      setActiveMonth(shiftMonthKey(activeMonth, 1));
+    });
+
+    todayBtn.addEventListener("click", function () {
+      setActiveMonth(getCurrentMonthKey());
+    });
+
+    // 6. Handle form submission when the user clicks "Add Expense"
+    form.addEventListener("submit", function (event) {
+      event.preventDefault(); // Stop the page from reloading
+
+      const description = descInput.value.trim();
+      const amount = parseFloat(amountInput.value);
+      const category = categoryInput.value;
+      const date = dateInput.value || getTodayISO();
+
+      if (!description) {
+        errorMsg.textContent = "Please enter a short description.";
+        descInput.focus();
+        return;
+      }
+
+      if (isNaN(amount) || amount <= 0) {
+        errorMsg.textContent = "Please enter an amount greater than 0.";
+        amountInput.focus();
+        return;
+      }
+
+      errorMsg.textContent = "";
+
+      const expenseMonth = date.slice(0, 7);
+      if (expenseMonth && expenseMonth !== activeMonth) {
+        activeMonth = expenseMonth;
+        activeFilter = "All";
+        budgetInput.value = getMonthBudget(activeMonth);
+      }
+
+      if (editingId !== null) {
+        // Update the existing expense in place
+        expenses = expenses.map(function (item) {
+          if (item.id === editingId) {
+            return {
+              id: item.id,
+              description,
+              amount,
+              category,
+              date,
+            };
+          }
+          return item;
+        });
+        showToast("Expense updated.");
+        exitEditMode();
+      } else {
+        // Save the new expense at the top of the list
+        expenses.unshift({
+          id: Date.now() + Math.random(),
+          description,
+          amount,
+          category,
+          date,
+        });
+        descInput.value = "";
+        amountInput.value = "";
+        dateInput.value = defaultDateForActiveMonth();
+        descInput.focus();
+      }
+
+      // Save to localStorage and update the screen
+      saveData();
+      render();
+    });
+
+    // 7. Export expenses as a CSV file (opens in Excel or Google Sheets)
+    function csvEscape(value) {
+      const str = String(value == null ? "" : value);
+      if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+      return str;
+    }
+
+    exportBtn.addEventListener("click", function () {
+      const monthExpenses = expenses.filter(function (item) {
+        return getExpenseMonth(item) === activeMonth;
+      });
+      const header = ["Date", "Description", "Category", "Amount (INR)"];
+      const rows = [header.join(",")];
+      for (const item of monthExpenses) {
+        rows.push([
+          csvEscape(item.date || ""),
+          csvEscape(item.description),
+          csvEscape(item.category),
+          csvEscape(item.amount.toFixed(2)),
+        ].join(","));
+      }
+      const csvText = rows.join("\n");
+      const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "expenses-" + activeMonth + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("CSV downloaded for " + formatMonthLabel(activeMonth, false) + " (" + monthExpenses.length + " items).");
+    });
+
+    // 8. In-page confirmation for clearing all expenses
+    clearBtn.addEventListener("click", function () {
+      confirmBar.hidden = false;
+    });
+
+    confirmNo.addEventListener("click", function () {
+      confirmBar.hidden = true;
+    });
+
+    confirmYes.addEventListener("click", function () {
+      const monthName = formatMonthLabel(activeMonth, false);
+      expenses = expenses.filter(function (item) {
+        return getExpenseMonth(item) !== activeMonth;
+      });
+      activeFilter = "All";
+      confirmBar.hidden = true;
+      saveData();
+      render();
+      showToast("Cleared expenses for " + monthName + ".");
+    });
+
+    // 9. Dark mode toggle
+    themeToggle.addEventListener("click", function () {
+      isDarkMode = !isDarkMode;
+      applyTheme();
+      saveData();
+    });
+
+    // 10. Add custom categories inline
+    function addCustomCategory() {
+      const name = newCatInput.value.trim();
+      if (!name) {
+        newCatInput.focus();
+        return;
+      }
+      const existing = getAllCategories().find(function (c) {
+        return c.toLowerCase() === name.toLowerCase();
+      });
+      if (existing) {
+        categoryInput.value = existing;
+        newCatInput.value = "";
+        newCatRow.hidden = true;
+        addCatToggle.textContent = "+ New";
+        showToast('"' + existing + '" is already in your categories.');
+        return;
+      }
+      customCategories.push(name);
+      saveData();
+      newCatInput.value = "";
+      newCatRow.hidden = true;
+      addCatToggle.textContent = "+ New";
+      render();
+      categoryInput.value = name;
+      showToast('Added category "' + name + '".');
+    }
+
+    addCatToggle.addEventListener("click", function () {
+      const opening = newCatRow.hidden;
+      newCatRow.hidden = !opening;
+      addCatToggle.textContent = opening ? "Close" : "+ New";
+      if (opening) newCatInput.focus();
+    });
+
+    newCatSave.addEventListener("click", addCustomCategory);
+    newCatInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        addCustomCategory();
+      }
+    });
+
+    // 11. Optional local login controls
+    function syncAuthView() {
+      if (localAuth && !isUnlocked) {
+        loginScreen.hidden = false;
+        mainApp.hidden = true;
+      } else {
+        loginScreen.hidden = true;
+        mainApp.hidden = false;
+      }
+      if (localAuth) {
+        accountBtn.textContent = "Lock";
+        accountPanelTitle.textContent = "Local Login (" + localAuth.username + ")";
+        accountPanelDesc.textContent = "Your app is protected by a local browser login on this device.";
+        acctUserField.hidden = true;
+        acctPassField.hidden = true;
+        acctCreateActions.hidden = true;
+        acctManageActions.hidden = false;
+      } else {
+        accountBtn.textContent = "Account";
+        accountPanelTitle.textContent = "Create Local Login";
+        accountPanelDesc.textContent = "Optional: set a username and password to lock this app in your browser. Saved locally on this device only.";
+        acctUserField.hidden = false;
+        acctPassField.hidden = false;
+        acctCreateActions.hidden = false;
+        acctManageActions.hidden = true;
+      }
+    }
+
+    function saveAuth() {
+      try {
+        if (localAuth) {
+          localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(localAuth));
+        } else {
+          localStorage.removeItem(STORAGE_KEY_AUTH);
+        }
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    accountBtn.addEventListener("click", function () {
+      acctError.textContent = "";
+      accountPanel.hidden = !accountPanel.hidden;
+    });
+
+    acctCloseBtn.addEventListener("click", function () {
+      accountPanel.hidden = true;
+      acctError.textContent = "";
+    });
+
+    acctCloseBtn2.addEventListener("click", function () {
+      accountPanel.hidden = true;
+    });
+
+    accountForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (localAuth) return;
+      const username = acctUsername.value.trim();
+      const password = acctPassword.value;
+      if (!username) {
+        acctError.textContent = "Please enter a username.";
+        acctUsername.focus();
+        return;
+      }
+      if (password.length < 4) {
+        acctError.textContent = "Password must be at least 4 characters.";
+        acctPassword.focus();
+        return;
+      }
+      const salt = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 8);
+      const passwordHash = await hashPassword(password, salt);
+      localAuth = { username, salt, passwordHash };
+      isUnlocked = true;
+      saveAuth();
+      acctUsername.value = "";
+      acctPassword.value = "";
+      acctError.textContent = "";
+      accountPanel.hidden = true;
+      syncAuthView();
+      showToast("Local login created for " + username + ".");
+    });
+
+    lockNowBtn.addEventListener("click", function () {
+      isUnlocked = false;
+      accountPanel.hidden = true;
+      loginPassword.value = "";
+      loginError.textContent = "";
+      syncAuthView();
+      loginUsername.focus();
+    });
+
+    removeLoginBtn.addEventListener("click", function () {
+      localAuth = null;
+      isUnlocked = true;
+      saveAuth();
+      accountPanel.hidden = true;
+      syncAuthView();
+      showToast("Local login removed.");
+    });
+
+    loginForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (!localAuth) return;
+      const enteredUser = loginUsername.value.trim();
+      const enteredPass = loginPassword.value;
+      const hash = await hashPassword(enteredPass, localAuth.salt);
+      if (enteredUser === localAuth.username && hash === localAuth.passwordHash) {
+        isUnlocked = true;
+        loginError.textContent = "";
+        loginPassword.value = "";
+        syncAuthView();
+      } else {
+        loginError.textContent = "Incorrect username or password.";
+        loginPassword.focus();
+      }
+    });
+
+    // 12. Full JSON Backup & Restore (moves expenses, budgets & custom categories)
+    backupBtn.addEventListener("click", function () {
+      const payload = {
+        version: 10,
+        exportedAt: new Date().toISOString(),
+        expenses: expenses,
+        defaultBudget: defaultBudget,
+        budgetsByMonth: budgetsByMonth,
+        customCategories: customCategories,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "expense-log-backup-" + getTodayISO() + ".json";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Backup downloaded (" + expenses.length + " total items).");
+    });
+
+    restoreBtn.addEventListener("click", function () {
+      restoreInput.value = "";
+      restoreInput.click();
+    });
+
+    restoreInput.addEventListener("change", function () {
+      const file = restoreInput.files && restoreInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (!data || !Array.isArray(data.expenses)) {
+            showToast("Invalid backup file.");
+            return;
+          }
+          expenses = data.expenses;
+          if (typeof data.defaultBudget === "number" && data.defaultBudget >= 0) {
+            defaultBudget = data.defaultBudget;
+          }
+          if (data.budgetsByMonth && typeof data.budgetsByMonth === "object") {
+            budgetsByMonth = data.budgetsByMonth;
+          }
+          if (Array.isArray(data.customCategories)) {
+            customCategories = data.customCategories.filter(function (c) {
+              return typeof c === "string" && c.trim().length > 0 && !DEFAULT_CATEGORIES.includes(c);
+            });
+          }
+          activeFilter = "All";
+          budgetInput.value = getMonthBudget(activeMonth);
+          saveData();
+          render();
+          showToast("Restored " + expenses.length + " expenses from backup.");
+        } catch (err) {
+          showToast("Could not read that JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Load any saved data, apply theme & auth gate, sync active month, and draw the app
+    loadData();
+    applyTheme();
+    syncAuthView();
+    budgetInput.value = getMonthBudget(activeMonth);
+    dateInput.value = defaultDateForActiveMonth();
+    render();
+  </script>
+</body>
+</html>
