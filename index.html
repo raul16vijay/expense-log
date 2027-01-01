@@ -1821,6 +1821,7 @@
     const STORAGE_KEY_EXPENSES = "expense_log_items_v3";
     const STORAGE_KEY_CAT_BUDGETS = "expense_log_cat_budgets_by_month_v12";
     const STORAGE_KEY_CUSTOM_CATS = "expense_log_custom_categories_v8";
+    const STORAGE_KEY_ALL_CATS = "expense_log_all_categories_v14";
     const STORAGE_KEY_THEME = "expense_log_theme_v8";
     const STORAGE_KEY_AUTH = "expense_log_local_auth_v9";
     const STORAGE_KEY_BACKUP_META = "expense_log_backup_meta_v11";
@@ -1829,6 +1830,7 @@
     const MAX_PIN_ATTEMPTS = 5;
     const PIN_LOCKOUT_MS = 30 * 1000;
 
+    let categories = DEFAULT_CATEGORIES.slice();
     let customCategories = [];
     let isDarkMode = false;
     let localAuth = null; // { salt, passwordHash, failedAttempts, lockoutUntil } stored locally only
@@ -1846,7 +1848,7 @@
     let searchAllMonths = false;
 
     function getAllCategories() {
-      return DEFAULT_CATEGORIES.concat(customCategories);
+      return categories.slice();
     }
 
     function applyTheme() {
@@ -1925,6 +1927,7 @@
       try {
         localStorage.setItem(STORAGE_KEY_EXPENSES, JSON.stringify(expenses));
         localStorage.setItem(STORAGE_KEY_CAT_BUDGETS, JSON.stringify(categoryBudgetsByMonth));
+        localStorage.setItem(STORAGE_KEY_ALL_CATS, JSON.stringify(categories));
         localStorage.setItem(STORAGE_KEY_CUSTOM_CATS, JSON.stringify(customCategories));
         localStorage.setItem(STORAGE_KEY_THEME, isDarkMode ? "dark" : "light");
       } catch (err) {
@@ -1949,13 +1952,25 @@
             categoryBudgetsByMonth = parsedCatBudgets;
           }
         }
+        const savedAllCats = localStorage.getItem(STORAGE_KEY_ALL_CATS);
         const savedCats = localStorage.getItem(STORAGE_KEY_CUSTOM_CATS);
-        if (savedCats) {
+        if (savedAllCats) {
+          const parsedAll = JSON.parse(savedAllCats);
+          if (Array.isArray(parsedAll)) {
+            const clean = Array.from(new Set(parsedAll.filter(function (c) {
+              return typeof c === "string" && c.trim().length > 0;
+            }).map(function (c) { return c.trim().slice(0, 24); })));
+            if (clean.length > 0) {
+              categories = clean;
+            }
+          }
+        } else if (savedCats) {
           const parsedCats = JSON.parse(savedCats);
           if (Array.isArray(parsedCats)) {
             customCategories = parsedCats.filter(function (c) {
               return typeof c === "string" && c.trim().length > 0 && !DEFAULT_CATEGORIES.includes(c);
             });
+            categories = Array.from(new Set(DEFAULT_CATEGORIES.concat(customCategories)));
           }
         }
         const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
@@ -2457,7 +2472,7 @@
 
       // Render Budget page inputs (one budget row per category)
       // Avoid rebuilding while the user is actively typing inside a budget input
-      if (!catBudgetList.contains(document.activeElement)) {
+      if (!(catBudgetList.contains(document.activeElement) && document.activeElement.tagName === "INPUT")) {
         catBudgetList.innerHTML = "";
         for (const cat of allCategories) {
           const catBudget = parseFloat(activeCatBudgets[cat]) || 0;
@@ -2474,14 +2489,15 @@
           nameEl.className = "cat-budget-name";
           nameEl.textContent = cat;
           nameRow.appendChild(nameEl);
-          if (!DEFAULT_CATEGORIES.includes(cat)) {
+          if (allCategories.length > 1) {
             const delCatBtn = document.createElement("button");
             delCatBtn.type = "button";
             delCatBtn.className = "cat-del-btn";
             delCatBtn.textContent = "×";
             delCatBtn.setAttribute("aria-label", "Delete category " + cat);
             delCatBtn.addEventListener("click", function () {
-              deleteCustomCategory(cat);
+              delCatBtn.blur();
+              deleteCategory(cat);
             });
             nameRow.appendChild(delCatBtn);
           }
@@ -2986,7 +3002,10 @@
         showToast('"' + existing + '" is already in your categories.');
         return;
       }
-      customCategories.push(name);
+      categories.push(name);
+      if (!DEFAULT_CATEGORIES.includes(name)) {
+        customCategories.push(name);
+      }
       saveData();
       newCatInput.value = "";
       newCatRow.hidden = true;
@@ -3190,10 +3209,11 @@
 
     function downloadJsonBackup() {
       const payload = {
-        version: 13,
+        version: 14,
         exportedAt: new Date().toISOString(),
         expenses: expenses,
         categoryBudgetsByMonth: categoryBudgetsByMonth,
+        categories: categories,
         customCategories: customCategories,
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -3253,6 +3273,11 @@
             categoryBudgetsByMonth: data.categoryBudgetsByMonth && typeof data.categoryBudgetsByMonth === "object"
               ? data.categoryBudgetsByMonth
               : null,
+            categories: Array.isArray(data.categories)
+              ? Array.from(new Set(data.categories
+                  .filter(function (c) { return typeof c === "string" && c.trim().length > 0; })
+                  .map(function (c) { return c.trim().slice(0, 24); })))
+              : null,
             customCategories: Array.isArray(data.customCategories)
               ? data.customCategories
                   .filter(function (c) { return typeof c === "string" && c.trim().length > 0 && !DEFAULT_CATEGORIES.includes(c.trim()); })
@@ -3282,8 +3307,12 @@
       if (pendingRestoreData.categoryBudgetsByMonth) {
         categoryBudgetsByMonth = pendingRestoreData.categoryBudgetsByMonth;
       }
-      if (pendingRestoreData.customCategories) {
+      if (pendingRestoreData.categories && pendingRestoreData.categories.length > 0) {
+        categories = pendingRestoreData.categories;
+        customCategories = categories.filter(function (c) { return !DEFAULT_CATEGORIES.includes(c); });
+      } else if (pendingRestoreData.customCategories) {
         customCategories = Array.from(new Set(pendingRestoreData.customCategories));
+        categories = Array.from(new Set(DEFAULT_CATEGORIES.concat(customCategories)));
       }
       const skipped = pendingRestoreData.skippedCount;
       pendingRestoreData = null;
@@ -3296,14 +3325,19 @@
       showToast("Restored " + expenses.length + " expenses" + (skipped > 0 ? " (" + skipped + " invalid skipped)." : "."));
     });
 
-    function deleteCustomCategory(catName) {
-      if (DEFAULT_CATEGORIES.includes(catName)) return;
+    function deleteCategory(catName) {
+      if (categories.length <= 1) {
+        showToast("At least one category is required.");
+        return;
+      }
+      categories = categories.filter(function (c) { return c !== catName; });
       customCategories = customCategories.filter(function (c) { return c !== catName; });
+      const fallbackCat = categories.includes("Other") ? "Other" : categories[0];
       let reassigned = 0;
       expenses = expenses.map(function (item) {
         if (item.category === catName) {
           reassigned += 1;
-          return Object.assign({}, item, { category: "Other" });
+          return Object.assign({}, item, { category: fallbackCat });
         }
         return item;
       });
@@ -3316,7 +3350,7 @@
       saveData();
       render();
       showToast(reassigned > 0
-        ? 'Removed "' + catName + '"; moved ' + reassigned + " item(s) to Other."
+        ? 'Removed "' + catName + '"; moved ' + reassigned + " item(s) to " + fallbackCat + "."
         : 'Removed category "' + catName + '".');
     }
 
