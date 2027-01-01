@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expense Log — Mobile Tabs</title>
+  <title>Expense Log</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -303,6 +303,17 @@
       }
     }
 
+    @media (max-height: 560px) {
+      body {
+        height: auto;
+        overflow-y: auto;
+      }
+      .app {
+        max-height: none;
+        overflow-y: visible;
+      }
+    }
+
     button {
       background-color: #4f46e5;
       color: #ffffff;
@@ -547,10 +558,48 @@
       min-width: 0;
     }
 
+    .cat-budget-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .cat-budget-name {
       font-size: 0.88rem;
       font-weight: 600;
       color: var(--text-strong);
+    }
+
+    .cat-del-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 5px;
+      padding: 1px 5px;
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .cat-del-btn:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .copy-budget-btn {
+      background: var(--surface-alt);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      margin: 0 0 8px 0;
+      width: fit-content;
+    }
+
+    .copy-budget-btn:hover {
+      background: var(--accent-soft);
     }
 
     .cat-budget-spent {
@@ -739,6 +788,26 @@
 
     .toast[hidden] {
       display: none;
+    }
+
+    .toast-undo-btn {
+      background: transparent;
+      color: #065f46;
+      border: 1px solid #059669;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      margin: 0 0 0 8px;
+    }
+
+    body.dark .toast-undo-btn {
+      color: #6ee7b7;
+      border-color: #6ee7b7;
+    }
+
+    .toast-undo-btn:hover {
+      background: rgba(5, 150, 105, 0.14);
     }
 
     /* 12. Auto-backup reminder banner & schedule control */
@@ -1454,6 +1523,7 @@
       <button type="submit">Unlock</button>
       <div class="error" id="login-error" role="alert"></div>
     </form>
+    <div class="auth-note">Local privacy screen lock only. Stored on this browser/device without a cloud server.</div>
   </section>
 
   <!-- HTML: The visible structure of the app -->
@@ -1468,7 +1538,7 @@
 
     <section class="auth-panel" id="account-panel" hidden>
       <h2 id="account-panel-title">Set Quick PIN</h2>
-      <p id="account-panel-desc">Optional: choose a 4-digit PIN to lock this app on your phone.</p>
+      <p id="account-panel-desc">Optional 4-6 digit local privacy lock. There is no PIN reset—keep a Backup JSON file safe.</p>
       <form class="auth-panel-form" id="account-form" novalidate>
         <div class="field" id="acct-pass-field">
           <input
@@ -1676,6 +1746,7 @@
           <span class="budget-page-total" id="budget-page-total">₹0</span>
         </div>
         <p class="budget-page-hint">Set a budget for each category. Their sum updates Monthly Budget on the Add page automatically.</p>
+        <button type="button" class="copy-budget-btn" id="copy-last-budget-btn">Copy last month's budgets</button>
         <div class="cat-budget-list" id="cat-budget-list"></div>
       </section>
     </div>
@@ -1710,6 +1781,14 @@
       </div>
     </div>
 
+    <div class="confirm-bar" id="restore-confirm-bar" hidden>
+      <span id="restore-confirm-text">Replace existing data with backup?</span>
+      <div class="confirm-actions">
+        <button type="button" class="btn-confirm-yes" id="restore-confirm-yes">Replace</button>
+        <button type="button" class="btn-confirm-no" id="restore-confirm-no">Cancel</button>
+      </div>
+    </div>
+
     </div>
 
     <div class="toast" id="toast" role="status" hidden></div>
@@ -1740,8 +1819,6 @@
 
     // 1. State: expenses, budgets, custom categories & theme saved in localStorage
     const STORAGE_KEY_EXPENSES = "expense_log_items_v3";
-    const STORAGE_KEY_BUDGET = "expense_log_budget_v3";
-    const STORAGE_KEY_BUDGETS_MAP = "expense_log_budgets_by_month_v6";
     const STORAGE_KEY_CAT_BUDGETS = "expense_log_cat_budgets_by_month_v12";
     const STORAGE_KEY_CUSTOM_CATS = "expense_log_custom_categories_v8";
     const STORAGE_KEY_THEME = "expense_log_theme_v8";
@@ -1749,16 +1826,18 @@
     const STORAGE_KEY_BACKUP_META = "expense_log_backup_meta_v11";
 
     const DEFAULT_CATEGORIES = ["Food", "Travel", "Bills", "Shopping", "Other"];
+    const MAX_PIN_ATTEMPTS = 5;
+    const PIN_LOCKOUT_MS = 30 * 1000;
 
     let customCategories = [];
     let isDarkMode = false;
-    let localAuth = null; // { username, passwordHash } stored locally only
+    let localAuth = null; // { salt, passwordHash, failedAttempts, lockoutUntil } stored locally only
     let isUnlocked = true;
-    let backupMeta = { lastBackupAt: null, freqDays: "7", snoozeUntil: null, lastSnapshotAt: null };
+    let backupMeta = { lastBackupAt: null, freqDays: "7", snoozeUntil: null };
     let expenses = [];
-    let defaultBudget = 5000;
-    let budgetsByMonth = {};
     let categoryBudgetsByMonth = {};
+    let lastDeletedExpense = null;
+    let pendingRestoreData = null;
     let activeMonth = getCurrentMonthKey();
     let activeFilter = "All";
     let activePage = "add";
@@ -1776,7 +1855,18 @@
       themeToggle.setAttribute("aria-label", isDarkMode ? "Switch to light mode" : "Switch to dark mode");
     }
 
-    // Simple password hashing for local browser lock (not a cloud auth system)
+    function generateSalt() {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint8Array(16);
+        window.crypto.getRandomValues(arr);
+        return Array.from(arr).map(function (b) {
+          return b.toString(16).padStart(2, "0");
+        }).join("");
+      }
+      return String(Date.now()) + "_" + Math.random().toString(36).slice(2, 12);
+    }
+
+    // Password hashing for local browser lock (not a cloud auth system)
     async function hashPassword(text, salt) {
       const combined = salt + ":" + text;
       if (window.crypto && window.crypto.subtle) {
@@ -1818,12 +1908,22 @@
       return sum;
     }
 
+    // Validate and sanitize a single expense object (used on load and JSON restore)
+    function normalizeExpense(raw, index) {
+      if (!raw || typeof raw !== "object") return null;
+      const amt = Math.round(Number(raw.amount));
+      if (!Number.isFinite(amt) || amt <= 0) return null;
+      const cat = typeof raw.category === "string" && raw.category.trim() ? raw.category.trim().slice(0, 24) : "Other";
+      const desc = typeof raw.description === "string" && raw.description.trim() ? raw.description.trim() : cat;
+      const dateStr = typeof raw.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : getTodayISO();
+      const id = raw.id != null ? raw.id : Date.now() + index + Math.random();
+      return { id: id, description: desc, amount: amt, category: cat, date: dateStr };
+    }
+
     // Safely save data in the browser's localStorage
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEY_EXPENSES, JSON.stringify(expenses));
-        localStorage.setItem(STORAGE_KEY_BUDGET, String(defaultBudget));
-        localStorage.setItem(STORAGE_KEY_BUDGETS_MAP, JSON.stringify(budgetsByMonth));
         localStorage.setItem(STORAGE_KEY_CAT_BUDGETS, JSON.stringify(categoryBudgetsByMonth));
         localStorage.setItem(STORAGE_KEY_CUSTOM_CATS, JSON.stringify(customCategories));
         localStorage.setItem(STORAGE_KEY_THEME, isDarkMode ? "dark" : "light");
@@ -1839,24 +1939,7 @@
         if (savedExpenses) {
           const parsed = JSON.parse(savedExpenses);
           if (Array.isArray(parsed)) {
-            expenses = parsed.map(function (item) {
-              // Ensure older expenses without a date still belong to a month
-              return item.date ? item : Object.assign({}, item, { date: getTodayISO() });
-            });
-          }
-        }
-        const savedBudget = localStorage.getItem(STORAGE_KEY_BUDGET);
-        if (savedBudget !== null) {
-          const parsedBudget = parseFloat(savedBudget);
-          if (!isNaN(parsedBudget) && parsedBudget >= 0) {
-            defaultBudget = parsedBudget;
-          }
-        }
-        const savedMap = localStorage.getItem(STORAGE_KEY_BUDGETS_MAP);
-        if (savedMap) {
-          const parsedMap = JSON.parse(savedMap);
-          if (parsedMap && typeof parsedMap === "object") {
-            budgetsByMonth = parsedMap;
+            expenses = parsed.map(normalizeExpense).filter(Boolean);
           }
         }
         const savedCatBudgets = localStorage.getItem(STORAGE_KEY_CAT_BUDGETS);
@@ -1940,7 +2023,11 @@
     const searchAllMonthsCheckbox = document.getElementById("search-all-months");
     const searchCountEl = document.getElementById("search-count");
     const themeToggle = document.getElementById("theme-toggle");
-    const totalCardEl = document.querySelector(".total-card");
+    const copyLastBudgetBtn = document.getElementById("copy-last-budget-btn");
+    const restoreConfirmBar = document.getElementById("restore-confirm-bar");
+    const restoreConfirmText = document.getElementById("restore-confirm-text");
+    const restoreConfirmYes = document.getElementById("restore-confirm-yes");
+    const restoreConfirmNo = document.getElementById("restore-confirm-no");
     const addCatToggle = document.getElementById("add-cat-toggle");
     const newCatRow = document.getElementById("new-cat-row");
     const newCatInput = document.getElementById("new-cat-input");
@@ -2155,13 +2242,28 @@
     }
 
     let toastTimer = null;
-    function showToast(message) {
-      toastEl.textContent = message;
+    function showToast(message, actionLabel, actionCallback, durationMs) {
+      toastEl.innerHTML = "";
+      const textSpan = document.createElement("span");
+      textSpan.textContent = message;
+      toastEl.appendChild(textSpan);
+      if (actionLabel && typeof actionCallback === "function") {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "toast-undo-btn";
+        btn.textContent = actionLabel;
+        btn.addEventListener("click", function () {
+          toastEl.hidden = true;
+          if (toastTimer) clearTimeout(toastTimer);
+          actionCallback();
+        });
+        toastEl.appendChild(btn);
+      }
       toastEl.hidden = false;
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(function () {
         toastEl.hidden = true;
-      }, 2600);
+      }, durationMs || 2800);
     }
 
     // Draw the 6-month expense bar chart ending on the selected month
@@ -2366,14 +2468,28 @@
 
           const info = document.createElement("div");
           info.className = "cat-budget-info";
+          const nameRow = document.createElement("div");
+          nameRow.className = "cat-budget-name-row";
           const nameEl = document.createElement("span");
           nameEl.className = "cat-budget-name";
           nameEl.textContent = cat;
+          nameRow.appendChild(nameEl);
+          if (!DEFAULT_CATEGORIES.includes(cat)) {
+            const delCatBtn = document.createElement("button");
+            delCatBtn.type = "button";
+            delCatBtn.className = "cat-del-btn";
+            delCatBtn.textContent = "×";
+            delCatBtn.setAttribute("aria-label", "Delete category " + cat);
+            delCatBtn.addEventListener("click", function () {
+              deleteCustomCategory(cat);
+            });
+            nameRow.appendChild(delCatBtn);
+          }
           const spentEl = document.createElement("span");
           spentEl.className = "cat-budget-spent";
           spentEl.dataset.catSpent = cat;
           spentEl.textContent = "Spent: " + formatMoney(catSpent);
-          info.appendChild(nameEl);
+          info.appendChild(nameRow);
           info.appendChild(spentEl);
 
           const wrap = document.createElement("div");
@@ -2645,20 +2761,45 @@
     cancelEditBtn.addEventListener("click", exitEditMode);
 
     function deleteExpense(id) {
-      expenses = expenses.filter(function (item) {
-        return item.id !== id;
+      const idx = expenses.findIndex(function (item) {
+        return item.id === id;
       });
+      if (idx === -1) return;
+      const removed = expenses[idx];
+      lastDeletedExpense = { item: removed, index: idx };
+      expenses.splice(idx, 1);
       if (editingId === id) {
         exitEditMode();
       }
       saveData();
+      updateBackupStatusUI();
       render();
+      showToast(
+        "Deleted " + removed.description + " (" + formatMoney(removed.amount) + ").",
+        "Undo",
+        function () {
+          if (!lastDeletedExpense) return;
+          const insertAt = Math.min(lastDeletedExpense.index, expenses.length);
+          expenses.splice(insertAt, 0, lastDeletedExpense.item);
+          lastDeletedExpense = null;
+          saveData();
+          updateBackupStatusUI();
+          render();
+          showToast("Expense restored.");
+        },
+        5000
+      );
     }
 
-    // Search bar listeners
+    // Debounced search bar listeners (prevents excessive re-renders on large lists)
+    let searchDebounceTimer = null;
     searchInput.addEventListener("input", function () {
-      searchQuery = searchInput.value;
-      render();
+      const value = searchInput.value;
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(function () {
+        searchQuery = value;
+        render();
+      }, 120);
     });
 
     searchClearBtn.addEventListener("click", function () {
@@ -2761,8 +2902,12 @@
 
     // 7. Export expenses as a CSV file (opens in Excel or Google Sheets)
     function csvEscape(value) {
-      const str = String(value == null ? "" : value);
-      if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+      let str = String(value == null ? "" : value);
+      // Neutralize spreadsheet formula injection (=, +, -, @, tab, CR)
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = "'" + str;
+      }
+      if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
         return '"' + str.replace(/"/g, '""') + '"';
       }
       return str;
@@ -2880,14 +3025,14 @@
       if (localAuth) {
         accountBtn.textContent = "Lock";
         accountPanelTitle.textContent = "PIN Lock Enabled";
-        accountPanelDesc.textContent = "Tap Lock Now to lock your app, or remove the PIN anytime.";
+        accountPanelDesc.textContent = "Local privacy lock is active. Keep a Backup JSON file safe—forgotten PINs cannot be reset.";
         acctPassField.hidden = true;
         acctCreateActions.hidden = true;
         acctManageActions.hidden = false;
       } else {
         accountBtn.textContent = "PIN";
         accountPanelTitle.textContent = "Set Quick PIN";
-        accountPanelDesc.textContent = "Optional: choose a 4-digit PIN to lock this app on your phone.";
+        accountPanelDesc.textContent = "Optional 4-6 digit local privacy lock. There is no PIN reset—keep a Backup JSON file safe.";
         acctPassField.hidden = false;
         acctCreateActions.hidden = false;
         acctManageActions.hidden = true;
@@ -2924,14 +3069,14 @@
       event.preventDefault();
       if (localAuth) return;
       const pin = acctPassword.value.trim();
-      if (pin.length < 4) {
-        acctError.textContent = "Enter at least 4 digits.";
+      if (!/^\d{4,6}$/.test(pin)) {
+        acctError.textContent = "Enter a 4 to 6 digit numeric PIN.";
         acctPassword.focus();
         return;
       }
-      const salt = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 8);
+      const salt = generateSalt();
       const passwordHash = await hashPassword(pin, salt);
-      localAuth = { salt, passwordHash };
+      localAuth = { salt, passwordHash, failedAttempts: 0, lockoutUntil: 0 };
       isUnlocked = true;
       saveAuth();
       acctPassword.value = "";
@@ -2962,15 +3107,35 @@
     loginForm.addEventListener("submit", async function (event) {
       event.preventDefault();
       if (!localAuth) return;
+      const now = Date.now();
+      if (localAuth.lockoutUntil && now < localAuth.lockoutUntil) {
+        const secs = Math.ceil((localAuth.lockoutUntil - now) / 1000);
+        loginError.textContent = "Too many attempts. Try again in " + secs + "s.";
+        return;
+      }
       const enteredPin = loginPassword.value.trim();
       const hash = await hashPassword(enteredPin, localAuth.salt);
       if (hash === localAuth.passwordHash) {
+        localAuth.failedAttempts = 0;
+        localAuth.lockoutUntil = 0;
+        saveAuth();
         isUnlocked = true;
         loginError.textContent = "";
         loginPassword.value = "";
         syncAuthView();
       } else {
-        loginError.textContent = "Incorrect PIN. Try again.";
+        localAuth.failedAttempts = (localAuth.failedAttempts || 0) + 1;
+        if (localAuth.failedAttempts >= MAX_PIN_ATTEMPTS) {
+          localAuth.lockoutUntil = now + PIN_LOCKOUT_MS;
+          localAuth.failedAttempts = 0;
+          saveAuth();
+          loginError.textContent = "Too many wrong attempts. Locked for 30s.";
+        } else {
+          const left = MAX_PIN_ATTEMPTS - localAuth.failedAttempts;
+          saveAuth();
+          loginError.textContent = "Incorrect PIN (" + left + " attempt" + (left === 1 ? "" : "s") + " left).";
+        }
+        loginPassword.value = "";
         loginPassword.focus();
       }
     });
@@ -3025,11 +3190,9 @@
 
     function downloadJsonBackup() {
       const payload = {
-        version: 11,
+        version: 13,
         exportedAt: new Date().toISOString(),
         expenses: expenses,
-        defaultBudget: defaultBudget,
-        budgetsByMonth: budgetsByMonth,
         categoryBudgetsByMonth: categoryBudgetsByMonth,
         customCategories: customCategories,
       };
@@ -3083,32 +3246,116 @@
             showToast("Invalid backup file.");
             return;
           }
-          expenses = data.expenses;
-          if (typeof data.defaultBudget === "number" && data.defaultBudget >= 0) {
-            defaultBudget = data.defaultBudget;
-          }
-          if (data.budgetsByMonth && typeof data.budgetsByMonth === "object") {
-            budgetsByMonth = data.budgetsByMonth;
-          }
-          if (data.categoryBudgetsByMonth && typeof data.categoryBudgetsByMonth === "object") {
-            categoryBudgetsByMonth = data.categoryBudgetsByMonth;
-          }
-          if (Array.isArray(data.customCategories)) {
-            customCategories = data.customCategories.filter(function (c) {
-              return typeof c === "string" && c.trim().length > 0 && !DEFAULT_CATEGORIES.includes(c);
-            });
-          }
-          activeFilter = "All";
-          budgetInput.value = getMonthBudget(activeMonth);
-          saveData();
-          render();
-          showToast("Restored " + expenses.length + " expenses from backup.");
+          const validExpenses = data.expenses.map(normalizeExpense).filter(Boolean);
+          const skippedCount = data.expenses.length - validExpenses.length;
+          pendingRestoreData = {
+            expenses: validExpenses,
+            categoryBudgetsByMonth: data.categoryBudgetsByMonth && typeof data.categoryBudgetsByMonth === "object"
+              ? data.categoryBudgetsByMonth
+              : null,
+            customCategories: Array.isArray(data.customCategories)
+              ? data.customCategories
+                  .filter(function (c) { return typeof c === "string" && c.trim().length > 0 && !DEFAULT_CATEGORIES.includes(c.trim()); })
+                  .map(function (c) { return c.trim().slice(0, 24); })
+              : null,
+            skippedCount: skippedCount,
+          };
+          restoreConfirmText.textContent =
+            "Replace " + expenses.length + " current item(s) with " + validExpenses.length + " from backup?" +
+            (skippedCount > 0 ? " (" + skippedCount + " invalid skipped)" : "");
+          restoreConfirmBar.hidden = false;
         } catch (err) {
           showToast("Could not read that JSON file.");
         }
       };
       reader.readAsText(file);
     });
+
+    restoreConfirmNo.addEventListener("click", function () {
+      pendingRestoreData = null;
+      restoreConfirmBar.hidden = true;
+    });
+
+    restoreConfirmYes.addEventListener("click", function () {
+      if (!pendingRestoreData) return;
+      expenses = pendingRestoreData.expenses;
+      if (pendingRestoreData.categoryBudgetsByMonth) {
+        categoryBudgetsByMonth = pendingRestoreData.categoryBudgetsByMonth;
+      }
+      if (pendingRestoreData.customCategories) {
+        customCategories = Array.from(new Set(pendingRestoreData.customCategories));
+      }
+      const skipped = pendingRestoreData.skippedCount;
+      pendingRestoreData = null;
+      restoreConfirmBar.hidden = true;
+      activeFilter = "All";
+      budgetInput.value = getMonthBudget(activeMonth);
+      saveData();
+      updateBackupStatusUI();
+      render();
+      showToast("Restored " + expenses.length + " expenses" + (skipped > 0 ? " (" + skipped + " invalid skipped)." : "."));
+    });
+
+    function deleteCustomCategory(catName) {
+      if (DEFAULT_CATEGORIES.includes(catName)) return;
+      customCategories = customCategories.filter(function (c) { return c !== catName; });
+      let reassigned = 0;
+      expenses = expenses.map(function (item) {
+        if (item.category === catName) {
+          reassigned += 1;
+          return Object.assign({}, item, { category: "Other" });
+        }
+        return item;
+      });
+      for (const monthKey of Object.keys(categoryBudgetsByMonth)) {
+        if (categoryBudgetsByMonth[monthKey] && Object.prototype.hasOwnProperty.call(categoryBudgetsByMonth[monthKey], catName)) {
+          delete categoryBudgetsByMonth[monthKey][catName];
+        }
+      }
+      if (activeFilter === catName) activeFilter = "All";
+      saveData();
+      render();
+      showToast(reassigned > 0
+        ? 'Removed "' + catName + '"; moved ' + reassigned + " item(s) to Other."
+        : 'Removed category "' + catName + '".');
+    }
+
+    copyLastBudgetBtn.addEventListener("click", function () {
+      const prevKey = shiftMonthKey(activeMonth, -1);
+      const prevBudgets = categoryBudgetsByMonth[prevKey];
+      if (!prevBudgets || typeof prevBudgets !== "object") {
+        showToast("No budgets found for " + formatMonthLabel(prevKey, false) + ".");
+        return;
+      }
+      const nextMap = {};
+      let copiedAny = false;
+      for (const cat of getAllCategories()) {
+        const val = Math.round(parseFloat(prevBudgets[cat]) || 0);
+        if (val > 0) {
+          nextMap[cat] = val;
+          copiedAny = true;
+        }
+      }
+      if (!copiedAny) {
+        showToast("No budgets set in " + formatMonthLabel(prevKey, false) + ".");
+        return;
+      }
+      categoryBudgetsByMonth[activeMonth] = nextMap;
+      saveData();
+      render();
+      showToast("Copied budgets from " + formatMonthLabel(prevKey, false) + ".");
+    });
+
+    // Keep focused inputs visible above mobile soft keyboards
+    for (const fieldEl of [categoryInput, amountInput, descInput]) {
+      fieldEl.addEventListener("focus", function () {
+        if (window.innerHeight < 650) {
+          setTimeout(function () {
+            fieldEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 150);
+        }
+      });
+    }
 
     // Load any saved data, apply theme & auth gate, sync active month, and draw the app
     loadData();
